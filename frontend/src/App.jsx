@@ -74,9 +74,9 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen bg-[#eef2f6] text-slate-800 flex flex-col">
-      {/* Adaptive Single-Row Navbar with Soft Off-White Surface */}
-      <header className="sticky top-0 z-30 bg-[#fafbfd] border-b border-slate-300/90 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
+    <div className="min-h-screen bg-[#f8f5f0] text-[#2c1e14] flex flex-col">
+      {/* Warm Off-White Navbar with Espresso & Amber Accents */}
+      <header className="sticky top-0 z-30 bg-[#fcfbf8] border-b border-stone-300 shadow-[0_1px_2px_rgba(62,39,35,0.05)]">
         <div className="w-full max-w-[1680px] mx-auto px-4 sm:px-6 lg:px-8 h-14 flex items-center justify-between gap-4">
           {/* Left: Brand + Inline Navigation */}
           <div className="flex items-center h-full min-w-0">
@@ -94,16 +94,16 @@ export default function App() {
                 aria-hidden="true"
                 className="shrink-0"
               >
-                <rect x="2" y="11" width="3.5" height="7" fill="#334155" />
-                <rect x="8.25" y="6" width="3.5" height="12" fill="#0369A1" />
-                <rect x="14.5" y="2" width="3.5" height="16" fill="#334155" />
+                <rect x="2" y="11" width="3.5" height="7" fill="#4a3423" />
+                <rect x="8.25" y="6" width="3.5" height="12" fill="#b45309" />
+                <rect x="14.5" y="2" width="3.5" height="16" fill="#4a3423" />
               </svg>
-              <span className="text-[15px] font-semibold tracking-tight text-slate-800 group-hover:text-sky-800 transition-colors">
+              <span className="text-[15px] font-semibold tracking-tight text-[#2c1e14] group-hover:text-amber-800 transition-colors">
                 AutoML
               </span>
             </button>
 
-            <div className="hidden md:block h-5 w-px bg-slate-300 mx-5 shrink-0" />
+            <div className="hidden md:block h-5 w-px bg-stone-300 mx-5 shrink-0" />
 
             <nav className="hidden md:flex items-center h-full gap-1">
               {NAV_ITEMS.map((item) => {
@@ -119,28 +119,28 @@ export default function App() {
                     title={enabled ? item.label : item.hint}
                     className={`relative h-full inline-flex items-center gap-2 px-3.5 text-[13px] whitespace-nowrap transition-colors ${
                       active
-                        ? "text-slate-900 font-semibold bg-slate-100/80"
+                        ? "text-[#2c1e14] font-semibold bg-[#f3ede2]/75"
                         : enabled
-                        ? "text-slate-600 hover:text-slate-900 hover:bg-slate-100/60 font-medium"
-                        : "text-slate-400 cursor-not-allowed font-medium"
+                        ? "text-stone-600 hover:text-[#2c1e14] hover:bg-[#f3ede2]/50 font-medium"
+                        : "text-stone-400 cursor-not-allowed font-medium"
                     }`}
                   >
                     <span
                       className={`w-4 h-4 rounded-[2px] text-[10px] font-mono font-semibold flex items-center justify-center border ${
                         active
-                          ? "bg-slate-800 text-white border-slate-800"
+                          ? "bg-[#4a3423] text-amber-50 border-[#4a3423]"
                           : completed
-                          ? "bg-emerald-50 text-emerald-700 border-emerald-300"
+                          ? "bg-amber-50 text-amber-800 border-amber-400"
                           : enabled
-                          ? "bg-[#fafbfd] text-slate-600 border-slate-300"
-                          : "bg-slate-100 text-slate-400 border-slate-200"
+                          ? "bg-[#fcfbf8] text-stone-700 border-stone-300"
+                          : "bg-stone-100 text-stone-400 border-stone-200"
                       }`}
                     >
                       {completed ? <Check className="w-2.5 h-2.5" /> : item.id}
                     </span>
                     <span>{item.label}</span>
                     {active && (
-                      <span className="absolute bottom-0 left-0 right-0 h-[2px] bg-sky-700" />
+                      <span className="absolute bottom-0 left-0 right-0 h-[2px] bg-amber-700" />
                     )}
                   </button>
                 );
@@ -152,19 +152,19 @@ export default function App() {
           <div className="flex items-center gap-2.5 shrink-0">
             {datasetSession ? (
               <div className="flex items-center gap-2">
-                <div className="hidden sm:flex items-center gap-2 px-2.5 py-1 bg-slate-100 border border-slate-300 rounded-[3px] text-xs">
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-600 shrink-0" />
-                  <span className="font-medium text-slate-800 max-w-[140px] truncate" title={datasetSession.train_filename}>
+                <div className="hidden sm:flex items-center gap-2 px-2.5 py-1 bg-[#f3ede2] border border-stone-300 rounded-[3px] text-xs">
+                  <span className="w-1.5 h-1.5 rounded-full bg-amber-600 shrink-0" />
+                  <span className="font-medium text-[#2c1e14] max-w-[140px] truncate" title={datasetSession.train_filename}>
                     {datasetSession.train_filename}
                   </span>
-                  <span className="hidden lg:inline text-slate-300">|</span>
-                  <span className="hidden lg:inline font-mono text-slate-600">
+                  <span className="hidden lg:inline text-stone-400">|</span>
+                  <span className="hidden lg:inline font-mono text-stone-600">
                     {datasetSession.train_info.rows}×{datasetSession.train_info.columns_count}
                   </span>
                   {config.targetColumns.length > 0 && (
                     <>
-                      <span className="hidden xl:inline text-slate-300">|</span>
-                      <span className="hidden xl:inline font-mono text-sky-800 font-medium">
+                      <span className="hidden xl:inline text-stone-400">|</span>
+                      <span className="hidden xl:inline font-mono text-amber-800 font-medium">
                         {config.targetColumns.join(", ")}
                       </span>
                     </>
@@ -173,7 +173,7 @@ export default function App() {
                 <button
                   type="button"
                   onClick={() => goToStep(1)}
-                  className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[3px] border border-slate-300 bg-[#f8fafc] text-xs font-medium text-slate-700 hover:border-slate-700 hover:text-slate-900 transition-colors"
+                  className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[3px] border border-stone-300 bg-[#fcfbf8] text-xs font-medium text-stone-700 hover:border-[#4a3423] hover:text-[#2c1e14] transition-colors"
                   title="Switch or upload a new dataset"
                 >
                   <RotateCcw className="w-3 h-3" />
@@ -181,8 +181,8 @@ export default function App() {
                 </button>
               </div>
             ) : (
-              <span className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[3px] bg-slate-100 border border-slate-300 text-xs text-slate-600">
-                <span className="w-1.5 h-1.5 rounded-full bg-amber-500" />
+              <span className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[3px] bg-amber-50/80 border border-amber-300 text-xs text-amber-900">
+                <span className="w-1.5 h-1.5 rounded-full bg-amber-600" />
                 Step 1: Load Data
               </span>
             )}
@@ -190,7 +190,7 @@ export default function App() {
             <button
               type="button"
               onClick={() => setMobileMenuOpen((v) => !v)}
-              className="md:hidden p-1.5 rounded-[3px] border border-neutral-300 text-neutral-700 hover:bg-neutral-50"
+              className="md:hidden p-1.5 rounded-[3px] border border-stone-300 text-stone-700 hover:bg-stone-100"
               aria-label="Toggle navigation menu"
             >
               {mobileMenuOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
@@ -200,7 +200,7 @@ export default function App() {
 
         {/* Mobile Adaptive Dropdown Nav */}
         {mobileMenuOpen && (
-          <div className="md:hidden border-t border-neutral-200 bg-white px-4 py-2 space-y-1">
+          <div className="md:hidden border-t border-stone-200 bg-[#fcfbf8] px-4 py-2 space-y-1">
             {NAV_ITEMS.map((item) => {
               const enabled = canReachStep(item.id);
               const active = step === item.id;
@@ -212,16 +212,16 @@ export default function App() {
                   onClick={() => goToStep(item.id)}
                   className={`w-full flex items-center justify-between px-3 py-2 rounded-[3px] text-xs font-medium ${
                     active
-                      ? "bg-neutral-900 text-white"
+                      ? "bg-[#4a3423] text-amber-50"
                       : enabled
-                      ? "text-neutral-700 hover:bg-neutral-100"
-                      : "text-neutral-400 cursor-not-allowed"
+                      ? "text-stone-700 hover:bg-[#f3ede2]"
+                      : "text-stone-400 cursor-not-allowed"
                   }`}
                 >
                   <span>
                     {item.id}. {item.label}
                   </span>
-                  {!enabled && <span className="text-[10px] text-neutral-400">Locked</span>}
+                  {!enabled && <span className="text-[10px] text-stone-400">Locked</span>}
                 </button>
               );
             })}
@@ -269,12 +269,12 @@ export default function App() {
         {step === 4 && (
           <div className="space-y-5">
             {automlResult && customResult && (
-              <div className="inline-flex border border-neutral-300 bg-white rounded-[3px] overflow-hidden shadow-[0_1px_2px_rgba(0,0,0,0.04)]">
+              <div className="inline-flex border border-stone-300 bg-[#fcfbf8] rounded-[3px] overflow-hidden shadow-[0_1px_2px_rgba(62,39,35,0.05)]">
                 <button
                   type="button"
                   onClick={() => setActiveViewMode("automl")}
-                  className={`px-3.5 py-1.5 text-xs font-medium border-r border-neutral-300 ${
-                    activeViewMode === "automl" ? "bg-neutral-900 text-white" : "text-neutral-700 hover:bg-neutral-50"
+                  className={`px-3.5 py-1.5 text-xs font-medium border-r border-stone-300 ${
+                    activeViewMode === "automl" ? "bg-[#4a3423] text-amber-50" : "text-stone-700 hover:bg-[#f3ede2]"
                   }`}
                 >
                   AutoML Benchmark
@@ -283,7 +283,7 @@ export default function App() {
                   type="button"
                   onClick={() => setActiveViewMode("custom")}
                   className={`px-3.5 py-1.5 text-xs font-medium ${
-                    activeViewMode === "custom" ? "bg-neutral-900 text-white" : "text-neutral-700 hover:bg-neutral-50"
+                    activeViewMode === "custom" ? "bg-[#4a3423] text-amber-50" : "text-stone-700 hover:bg-[#f3ede2]"
                   }`}
                 >
                   Custom Run ({customResult.model_name})

@@ -45,10 +45,10 @@ function DropZone({ title, subtitle, file, onSelectFile, onClear }) {
       onClick={() => inputRef.current?.click()}
       className={`relative cursor-pointer rounded-[4px] border-2 border-dashed p-5 transition-colors ${
         dragging
-          ? "border-sky-700 bg-sky-50/60"
+          ? "border-amber-700 bg-amber-50/70"
           : file
-          ? "border-emerald-600 bg-emerald-50/30"
-          : "border-slate-300 bg-slate-100/60 hover:border-neutral-500 hover:bg-slate-100"
+          ? "border-amber-700 bg-amber-50/40"
+          : "border-stone-300 bg-[#f3ede2]/65 hover:border-stone-500 hover:bg-[#f3ede2]"
       }`}
     >
       <input
@@ -67,23 +67,23 @@ function DropZone({ title, subtitle, file, onSelectFile, onClear }) {
           <div
             className={`w-10 h-10 rounded-[3px] flex items-center justify-center shrink-0 border ${
               file
-                ? "bg-emerald-100 text-emerald-800 border-emerald-300"
-                : "bg-[#fafbfd] text-slate-700 border-slate-300"
+                ? "bg-amber-100 text-amber-800 border-amber-300"
+                : "bg-[#fcfbf8] text-stone-700 border-stone-300"
             }`}
           >
             {file ? <CheckCircle2 className="w-5 h-5" /> : <FileUp className="w-5 h-5" />}
           </div>
           <div>
-            <div className="text-sm font-semibold text-slate-800">{title}</div>
-            <div className="text-xs text-slate-600 mt-0.5">{subtitle}</div>
+            <div className="text-sm font-semibold text-[#2c1e14]">{title}</div>
+            <div className="text-xs text-stone-600 mt-0.5">{subtitle}</div>
             {file ? (
-              <div className="mt-2.5 inline-flex items-center gap-2 px-2.5 py-1 rounded-[3px] bg-[#fafbfd] border border-emerald-400 text-xs font-mono text-emerald-900">
-                <FileSpreadsheet className="w-3.5 h-3.5 text-emerald-700" />
+              <div className="mt-2.5 inline-flex items-center gap-2 px-2.5 py-1 rounded-[3px] bg-[#fcfbf8] border border-amber-500 text-xs font-mono text-amber-900">
+                <FileSpreadsheet className="w-3.5 h-3.5 text-amber-700" />
                 <span className="truncate max-w-[220px]">{file.name}</span>
-                <span className="text-slate-500">({(file.size / 1024).toFixed(1)} KB)</span>
+                <span className="text-stone-500">({(file.size / 1024).toFixed(1)} KB)</span>
               </div>
             ) : (
-              <div className="mt-2.5 text-xs text-sky-800 font-semibold">
+              <div className="mt-2.5 text-xs text-amber-800 font-semibold">
                 Click to browse or drag &amp; drop (.csv, .xlsx, .json, .txt)
               </div>
             )}
@@ -96,7 +96,7 @@ function DropZone({ title, subtitle, file, onSelectFile, onClear }) {
               e.stopPropagation();
               onClear();
             }}
-            className="p-1.5 rounded-[3px] text-slate-500 hover:text-slate-800 hover:bg-neutral-200/70"
+            className="p-1.5 rounded-[3px] text-stone-500 hover:text-[#2c1e14] hover:bg-stone-200/70"
             title="Remove file"
           >
             <X className="w-4 h-4" />
@@ -160,24 +160,24 @@ export default function StepUpload({ datasetSession, onDatasetLoaded, onContinue
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
         {/* Left 8 Cols: Upload Box + Preview / Pipeline Guide */}
         <div className="xl:col-span-8 space-y-5">
-          <div className="bg-[#fafbfd] border border-slate-300 rounded-[4px] shadow-[0_1px_3px_rgba(0,0,0,0.05)] overflow-hidden">
-            <div className="bg-slate-100 border-b border-slate-200 px-5 py-3.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div className="bg-[#fcfbf8] border border-stone-300 rounded-[4px] shadow-[0_1px_3px_rgba(0,0,0,0.05)] overflow-hidden">
+            <div className="bg-[#f3ede2] border-b border-stone-200 px-5 py-3.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
               <div>
-                <h2 className="text-xs font-semibold uppercase tracking-wider text-slate-800">
+                <h2 className="text-xs font-semibold uppercase tracking-wider text-[#2c1e14]">
                   Dataset Ingestion
                 </h2>
-                <p className="text-xs text-slate-600 mt-0.5">
+                <p className="text-xs text-stone-600 mt-0.5">
                   Provide a single dataset (automatic train/test split) or separate Train and Test files.
                 </p>
               </div>
-              <div className="inline-flex border border-slate-300 rounded-[3px] overflow-hidden self-start bg-[#fafbfd]">
+              <div className="inline-flex border border-stone-300 rounded-[3px] overflow-hidden self-start bg-[#fcfbf8]">
                 <button
                   type="button"
                   onClick={() => setUploadMode("single")}
-                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold border-r border-slate-300 transition-colors ${
+                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold border-r border-stone-300 transition-colors ${
                     uploadMode === "single"
-                      ? "bg-slate-800 text-white"
-                      : "text-slate-700 hover:bg-slate-200/70"
+                      ? "bg-[#4a3423] text-white"
+                      : "text-stone-700 hover:bg-[#ece4d7]"
                   }`}
                 >
                   <Database className="w-3.5 h-3.5" />
@@ -188,8 +188,8 @@ export default function StepUpload({ datasetSession, onDatasetLoaded, onContinue
                   onClick={() => setUploadMode("dual")}
                   className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold transition-colors ${
                     uploadMode === "dual"
-                      ? "bg-slate-800 text-white"
-                      : "text-slate-700 hover:bg-slate-200/70"
+                      ? "bg-[#4a3423] text-white"
+                      : "text-stone-700 hover:bg-[#ece4d7]"
                   }`}
                 >
                   <Files className="w-3.5 h-3.5" />
@@ -228,15 +228,15 @@ export default function StepUpload({ datasetSession, onDatasetLoaded, onContinue
                 </div>
               )}
 
-              <div className="pt-3 border-t border-slate-200 flex flex-wrap items-center justify-between gap-4">
-                <div className="text-xs text-slate-500 font-mono">
+              <div className="pt-3 border-t border-stone-200 flex flex-wrap items-center justify-between gap-4">
+                <div className="text-xs text-stone-500 font-mono">
                   Supported: .csv · .xlsx · .xls · .json · .txt · .html
                 </div>
                 <button
                   type="button"
                   disabled={loading || !trainFile || (uploadMode === "dual" && !testFile)}
                   onClick={handleUpload}
-                  className="inline-flex items-center gap-2 px-4 py-2 rounded-[3px] bg-slate-800 text-white text-xs font-semibold hover:bg-slate-900 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+                  className="inline-flex items-center gap-2 px-4 py-2 rounded-[3px] bg-[#4a3423] text-white text-xs font-semibold hover:bg-[#382618] disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
                 >
                   {loading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <FileUp className="w-3.5 h-3.5" />}
                   Load Dataset{uploadMode === "dual" ? "s" : ""}
@@ -247,22 +247,22 @@ export default function StepUpload({ datasetSession, onDatasetLoaded, onContinue
 
           {/* Dataset Preview when loaded, or Pipeline Capabilities Overview before loading */}
           {datasetSession ? (
-            <div className="bg-[#fafbfd] border border-slate-300 rounded-[4px] shadow-[0_1px_3px_rgba(0,0,0,0.05)] overflow-hidden">
-              <div className="bg-slate-100 border-b border-slate-200 px-5 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="bg-[#fcfbf8] border border-stone-300 rounded-[4px] shadow-[0_1px_3px_rgba(0,0,0,0.05)] overflow-hidden">
+              <div className="bg-[#f3ede2] border-b border-stone-200 px-5 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div className="flex items-center gap-3">
-                  <div className="w-8 h-8 rounded-[3px] bg-[#fafbfd] border border-slate-300 text-slate-700 flex items-center justify-center">
+                  <div className="w-8 h-8 rounded-[3px] bg-[#fcfbf8] border border-stone-300 text-stone-700 flex items-center justify-center">
                     <Table2 className="w-4 h-4" />
                   </div>
                   <div>
                     <div className="flex items-center gap-2">
-                      <h3 className="text-sm font-semibold text-slate-800 font-mono">
+                      <h3 className="text-sm font-semibold text-[#2c1e14] font-mono">
                         {datasetSession.train_filename}
                       </h3>
-                      <span className="px-2 py-0.5 rounded-[2px] text-[10px] font-mono font-semibold bg-emerald-50 text-emerald-800 border border-emerald-300">
+                      <span className="px-2 py-0.5 rounded-[2px] text-[10px] font-mono font-semibold bg-amber-50 text-amber-800 border border-amber-300">
                         {datasetSession.mode === "dual" ? "2 DATASETS" : "1 DATASET"}
                       </span>
                     </div>
-                    <p className="text-xs text-slate-600 mt-0.5 font-mono">
+                    <p className="text-xs text-stone-600 mt-0.5 font-mono">
                       {datasetSession.train_info.rows} rows × {datasetSession.train_info.columns_count} cols ·{" "}
                       {datasetSession.train_info.total_missing} missing
                       {datasetSession.test_info &&
@@ -273,12 +273,12 @@ export default function StepUpload({ datasetSession, onDatasetLoaded, onContinue
 
                 <div className="flex flex-wrap items-center gap-2.5">
                   {datasetSession.test_info && (
-                    <div className="inline-flex border border-slate-300 rounded-[3px] overflow-hidden text-xs bg-[#fafbfd]">
+                    <div className="inline-flex border border-stone-300 rounded-[3px] overflow-hidden text-xs bg-[#fcfbf8]">
                       <button
                         type="button"
                         onClick={() => setPreviewTab("train")}
-                        className={`px-2.5 py-1 font-medium border-r border-slate-300 ${
-                          previewTab === "train" ? "bg-slate-800 text-white" : "text-slate-600"
+                        className={`px-2.5 py-1 font-medium border-r border-stone-300 ${
+                          previewTab === "train" ? "bg-[#4a3423] text-white" : "text-stone-600"
                         }`}
                       >
                         Train
@@ -287,7 +287,7 @@ export default function StepUpload({ datasetSession, onDatasetLoaded, onContinue
                         type="button"
                         onClick={() => setPreviewTab("test")}
                         className={`px-2.5 py-1 font-medium ${
-                          previewTab === "test" ? "bg-slate-800 text-white" : "text-slate-600"
+                          previewTab === "test" ? "bg-[#4a3423] text-white" : "text-stone-600"
                         }`}
                       >
                         Test
@@ -297,7 +297,7 @@ export default function StepUpload({ datasetSession, onDatasetLoaded, onContinue
                   <button
                     type="button"
                     onClick={onContinue}
-                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-[3px] bg-sky-700 text-white text-xs font-semibold hover:bg-sky-800 transition-colors"
+                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-[3px] bg-amber-700 text-white text-xs font-semibold hover:bg-amber-800 transition-colors"
                   >
                     Configure Output &amp; Features
                     <ArrowRight className="w-3.5 h-3.5" />
@@ -306,28 +306,28 @@ export default function StepUpload({ datasetSession, onDatasetLoaded, onContinue
               </div>
 
               <div className="p-4">
-                <div className="overflow-x-auto border border-slate-300 rounded-[3px]">
+                <div className="overflow-x-auto border border-stone-300 rounded-[3px]">
                   <table className="w-full text-xs text-left border-collapse">
-                    <thead className="bg-slate-200/70 border-b border-slate-300">
+                    <thead className="bg-[#ece4d7] border-b border-stone-300">
                       <tr>
                         {activePreview?.columns.map((c) => (
                           <th
                             key={c.name}
-                            className="px-3 py-2 font-semibold text-slate-700 whitespace-nowrap border-r border-slate-200 last:border-r-0"
+                            className="px-3 py-2 font-semibold text-stone-700 whitespace-nowrap border-r border-stone-200 last:border-r-0"
                           >
                             <div>{c.name}</div>
-                            <div className="text-[10px] font-normal text-slate-500 font-mono">{c.inferred_type}</div>
+                            <div className="text-[10px] font-normal text-stone-500 font-mono">{c.inferred_type}</div>
                           </th>
                         ))}
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-slate-200 font-mono">
+                    <tbody className="divide-y divide-stone-200 font-mono">
                       {activePreview?.preview.slice(0, 8).map((row, idx) => (
-                        <tr key={idx} className="hover:bg-slate-100">
+                        <tr key={idx} className="hover:bg-[#f3ede2]">
                           {activePreview.columns.map((c) => (
                             <td
                               key={c.name}
-                              className="px-3 py-1.5 text-slate-700 whitespace-nowrap max-w-[180px] truncate border-r border-slate-200/80 last:border-r-0"
+                              className="px-3 py-1.5 text-stone-700 whitespace-nowrap max-w-[180px] truncate border-r border-stone-200 last:border-r-0"
                             >
                               {row[c.name] === null || row[c.name] === undefined ? (
                                 <span className="text-rose-600 italic">null</span>
@@ -344,37 +344,37 @@ export default function StepUpload({ datasetSession, onDatasetLoaded, onContinue
               </div>
             </div>
           ) : (
-            <div className="bg-[#fafbfd] border border-slate-300 rounded-[4px] shadow-[0_1px_3px_rgba(0,0,0,0.05)] overflow-hidden">
-              <div className="bg-slate-100 border-b border-slate-200 px-5 py-3">
-                <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-700">
+            <div className="bg-[#fcfbf8] border border-stone-300 rounded-[4px] shadow-[0_1px_3px_rgba(0,0,0,0.05)] overflow-hidden">
+              <div className="bg-[#f3ede2] border-b border-stone-200 px-5 py-3">
+                <h3 className="text-xs font-semibold uppercase tracking-wider text-stone-700">
                   Workbench Capabilities
                 </h3>
               </div>
               <div className="p-5 grid grid-cols-1 sm:grid-cols-3 gap-4">
-                <div className="p-3.5 rounded-[3px] border border-slate-200 bg-slate-100/70">
-                  <div className="flex items-center gap-2 text-xs font-semibold text-slate-800 mb-1.5">
-                    <Layers className="w-4 h-4 text-sky-700" />
+                <div className="p-3.5 rounded-[3px] border border-stone-200 bg-[#f3ede2]/70">
+                  <div className="flex items-center gap-2 text-xs font-semibold text-[#2c1e14] mb-1.5">
+                    <Layers className="w-4 h-4 text-amber-700" />
                     Explicit Schema Control
                   </div>
-                  <p className="text-xs text-slate-600 leading-relaxed">
+                  <p className="text-xs text-stone-600 leading-relaxed">
                     Specify exact output target column(s), select feature subsets, override numeric/categorical types, and inspect live EDA distributions.
                   </p>
                 </div>
-                <div className="p-3.5 rounded-[3px] border border-slate-200 bg-slate-100/70">
-                  <div className="flex items-center gap-2 text-xs font-semibold text-slate-800 mb-1.5">
-                    <Trophy className="w-4 h-4 text-emerald-700" />
+                <div className="p-3.5 rounded-[3px] border border-stone-200 bg-[#f3ede2]/70">
+                  <div className="flex items-center gap-2 text-xs font-semibold text-[#2c1e14] mb-1.5">
+                    <Trophy className="w-4 h-4 text-amber-700" />
                     AutoML Best Model Finder
                   </div>
-                  <p className="text-xs text-slate-600 leading-relaxed">
+                  <p className="text-xs text-stone-600 leading-relaxed">
                     Benchmarks 15 classification or 13 regression estimators with cross-validation, hyperparameter grids, and Top-3 Voting Ensembles.
                   </p>
                 </div>
-                <div className="p-3.5 rounded-[3px] border border-slate-200 bg-slate-100/70">
-                  <div className="flex items-center gap-2 text-xs font-semibold text-slate-800 mb-1.5">
-                    <Sliders className="w-4 h-4 text-slate-700" />
+                <div className="p-3.5 rounded-[3px] border border-stone-200 bg-[#f3ede2]/70">
+                  <div className="flex items-center gap-2 text-xs font-semibold text-[#2c1e14] mb-1.5">
+                    <Sliders className="w-4 h-4 text-stone-700" />
                     Custom Parameter Studio
                   </div>
-                  <p className="text-xs text-slate-600 leading-relaxed">
+                  <p className="text-xs text-stone-600 leading-relaxed">
                     Configure exact model parameters or custom GridSearchCV grids, inspect PCA decision boundaries &amp; Adjusted R², and export `.joblib`.
                   </p>
                 </div>
@@ -384,40 +384,40 @@ export default function StepUpload({ datasetSession, onDatasetLoaded, onContinue
         </div>
 
         {/* Right 4 Cols: Reference Benchmark Datasets */}
-        <div className="xl:col-span-4 bg-[#fafbfd] border border-slate-300 rounded-[4px] shadow-[0_1px_3px_rgba(0,0,0,0.05)] overflow-hidden">
-          <div className="bg-slate-100 border-b border-slate-200 px-5 py-3.5 flex items-center justify-between gap-2">
+        <div className="xl:col-span-4 bg-[#fcfbf8] border border-stone-300 rounded-[4px] shadow-[0_1px_3px_rgba(0,0,0,0.05)] overflow-hidden">
+          <div className="bg-[#f3ede2] border-b border-stone-200 px-5 py-3.5 flex items-center justify-between gap-2">
             <div>
-              <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-800">
+              <h3 className="text-xs font-semibold uppercase tracking-wider text-[#2c1e14]">
                 Sample Datasets
               </h3>
-              <p className="text-[11px] text-slate-500 mt-0.5">
+              <p className="text-[11px] text-stone-500 mt-0.5">
                 Quick-load in {uploadMode === "dual" ? "80/20 Train + Test" : "Single"} mode
               </p>
             </div>
-            <span className="px-2 py-0.5 rounded-[2px] bg-[#fafbfd] border border-slate-300 text-[10px] font-mono text-slate-600">
+            <span className="px-2 py-0.5 rounded-[2px] bg-[#fcfbf8] border border-stone-300 text-[10px] font-mono text-stone-600">
               5 READY
             </span>
           </div>
-          <div className="divide-y divide-slate-200">
+          <div className="divide-y divide-stone-200">
             {SAMPLES.map((s) => (
               <button
                 key={s.id}
                 type="button"
                 disabled={loading}
                 onClick={() => handleLoadSample(s.id)}
-                className="w-full text-left px-5 py-3.5 hover:bg-slate-100 transition-colors flex items-center justify-between gap-3 group"
+                className="w-full text-left px-5 py-3.5 hover:bg-[#f3ede2] transition-colors flex items-center justify-between gap-3 group"
               >
                 <div className="min-w-0">
-                  <div className="text-xs font-semibold text-slate-800 group-hover:text-sky-800">
+                  <div className="text-xs font-semibold text-[#2c1e14] group-hover:text-amber-800">
                     {s.label}
                   </div>
-                  <div className="text-[11px] text-slate-500 mt-0.5">{s.tag}</div>
+                  <div className="text-[11px] text-stone-500 mt-0.5">{s.tag}</div>
                 </div>
                 <div className="text-right shrink-0">
-                  <div className="text-[11px] font-mono font-medium text-slate-700">
+                  <div className="text-[11px] font-mono font-medium text-stone-700">
                     {s.rows}×{s.cols}
                   </div>
-                  <div className="text-[10px] font-semibold text-sky-700 group-hover:underline mt-0.5">
+                  <div className="text-[10px] font-semibold text-amber-700 group-hover:underline mt-0.5">
                     Load →
                   </div>
                 </div>
