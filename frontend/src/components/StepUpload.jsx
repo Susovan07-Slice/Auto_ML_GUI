@@ -5,9 +5,7 @@ import {
   FileSpreadsheet,
   Files,
   FileUp,
-  Layers,
   Loader2,
-  Sparkles,
   Table2,
   X,
 } from "lucide-react";
@@ -21,7 +19,7 @@ const SAMPLES = [
   { id: "diabetes", label: "Diabetes Progression", tag: "Regression · 10 features", rows: 442 },
 ];
 
-function DropZone({ title, subtitle, file, onSelectFile, onClear, accent = "indigo" }) {
+function DropZone({ title, subtitle, file, onSelectFile, onClear }) {
   const inputRef = useRef(null);
   const [dragging, setDragging] = useState(false);
 
@@ -41,12 +39,12 @@ function DropZone({ title, subtitle, file, onSelectFile, onClear, accent = "indi
       onDragLeave={() => setDragging(false)}
       onDrop={handleDrop}
       onClick={() => inputRef.current?.click()}
-      className={`relative cursor-pointer rounded-2xl border-2 border-dashed p-6 transition-all bg-white ${
+      className={`relative cursor-pointer rounded-[4px] border border-dashed p-5 transition-colors bg-white ${
         dragging
-          ? "border-indigo-500 bg-indigo-50/40"
+          ? "border-sky-700 bg-sky-50/40"
           : file
-          ? "border-emerald-300 bg-emerald-50/20"
-          : "border-slate-200 hover:border-indigo-300 hover:bg-slate-50/60"
+          ? "border-emerald-600 bg-emerald-50/20"
+          : "border-neutral-300 hover:border-neutral-500 hover:bg-neutral-50/60"
       }`}
     >
       <input
@@ -61,26 +59,28 @@ function DropZone({ title, subtitle, file, onSelectFile, onClear, accent = "indi
         }}
       />
       <div className="flex items-start justify-between gap-4">
-        <div className="flex items-start gap-3.5">
+        <div className="flex items-start gap-3">
           <div
-            className={`w-11 h-11 rounded-xl flex items-center justify-center shrink-0 ${
-              file ? "bg-emerald-100 text-emerald-700" : "bg-indigo-50 text-indigo-600"
+            className={`w-9 h-9 rounded-[3px] flex items-center justify-center shrink-0 border ${
+              file
+                ? "bg-emerald-50 text-emerald-700 border-emerald-200"
+                : "bg-neutral-50 text-neutral-700 border-neutral-200"
             }`}
           >
-            {file ? <CheckCircle2 className="w-5 h-5" /> : <FileUp className="w-5 h-5" />}
+            {file ? <CheckCircle2 className="w-4 h-4" /> : <FileUp className="w-4 h-4" />}
           </div>
           <div>
-            <div className="text-sm font-semibold text-slate-900">{title}</div>
-            <div className="text-xs text-slate-500 mt-0.5">{subtitle}</div>
+            <div className="text-sm font-semibold text-neutral-900">{title}</div>
+            <div className="text-xs text-neutral-500 mt-0.5">{subtitle}</div>
             {file ? (
-              <div className="mt-2 inline-flex items-center gap-2 px-2.5 py-1 rounded-lg bg-white border border-emerald-200 text-xs font-medium text-emerald-800 shadow-sm">
-                <FileSpreadsheet className="w-3.5 h-3.5 text-emerald-600" />
+              <div className="mt-2 inline-flex items-center gap-2 px-2.5 py-1 rounded-[3px] bg-white border border-emerald-300 text-xs font-mono text-emerald-800">
+                <FileSpreadsheet className="w-3.5 h-3.5 text-emerald-700" />
                 <span className="truncate max-w-[220px]">{file.name}</span>
-                <span className="text-slate-400">({(file.size / 1024).toFixed(1)} KB)</span>
+                <span className="text-neutral-400">({(file.size / 1024).toFixed(1)} KB)</span>
               </div>
             ) : (
-              <div className="mt-2 text-xs text-indigo-600 font-medium">
-                Click to browse or drag & drop (.csv, .xlsx, .json, .txt)
+              <div className="mt-2 text-xs text-sky-800 font-medium">
+                Select file or drag and drop (.csv, .xlsx, .json, .txt)
               </div>
             )}
           </div>
@@ -92,7 +92,7 @@ function DropZone({ title, subtitle, file, onSelectFile, onClear, accent = "indi
               e.stopPropagation();
               onClear();
             }}
-            className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100"
+            className="p-1 rounded-[3px] text-neutral-400 hover:text-neutral-800 hover:bg-neutral-100"
             title="Remove file"
           >
             <X className="w-4 h-4" />
@@ -151,24 +151,26 @@ export default function StepUpload({ datasetSession, onDatasetLoaded, onContinue
       : datasetSession?.train_info;
 
   return (
-    <div className="space-y-6">
-      {/* Mode selector + upload card */}
-      <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-soft">
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-5 border-b border-slate-100">
+    <div className="space-y-5">
+      {/* Main Upload Panel */}
+      <div className="bg-white border border-neutral-200 rounded-[4px] p-5">
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-4 border-b border-neutral-200">
           <div>
-            <h2 className="text-lg font-semibold text-slate-900">1. Upload Your Dataset(s)</h2>
-            <p className="text-sm text-slate-500 mt-0.5">
-              Provide a single dataset (auto-split) or separate Train &amp; Test datasets.
+            <h2 className="text-sm font-semibold uppercase tracking-wider text-neutral-900">
+              Dataset Ingestion
+            </h2>
+            <p className="text-xs text-neutral-500 mt-0.5">
+              Provide a single dataset (automatic split) or separate Train and Test datasets.
             </p>
           </div>
-          <div className="inline-flex p-1 rounded-xl bg-slate-100 border border-slate-200 self-start">
+          <div className="inline-flex border border-neutral-300 rounded-[3px] overflow-hidden self-start bg-neutral-50">
             <button
               type="button"
               onClick={() => setUploadMode("single")}
-              className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-semibold transition-all ${
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium border-r border-neutral-300 transition-colors ${
                 uploadMode === "single"
-                  ? "bg-white text-slate-900 shadow-sm"
-                  : "text-slate-600 hover:text-slate-900"
+                  ? "bg-neutral-900 text-white"
+                  : "text-neutral-700 hover:bg-white"
               }`}
             >
               <Database className="w-3.5 h-3.5" />
@@ -177,10 +179,10 @@ export default function StepUpload({ datasetSession, onDatasetLoaded, onContinue
             <button
               type="button"
               onClick={() => setUploadMode("dual")}
-              className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-semibold transition-all ${
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium transition-colors ${
                 uploadMode === "dual"
-                  ? "bg-white text-slate-900 shadow-sm"
-                  : "text-slate-600 hover:text-slate-900"
+                  ? "bg-neutral-900 text-white"
+                  : "text-neutral-700 hover:bg-white"
               }`}
             >
               <Files className="w-3.5 h-3.5" />
@@ -189,13 +191,13 @@ export default function StepUpload({ datasetSession, onDatasetLoaded, onContinue
           </div>
         </div>
 
-        <div className={`grid gap-4 mt-5 ${uploadMode === "dual" ? "grid-cols-1 md:grid-cols-2" : "grid-cols-1"}`}>
+        <div className={`grid gap-4 mt-4 ${uploadMode === "dual" ? "grid-cols-1 md:grid-cols-2" : "grid-cols-1"}`}>
           <DropZone
             title={uploadMode === "dual" ? "Training Dataset" : "Primary Dataset"}
             subtitle={
               uploadMode === "dual"
-                ? "Used to train models and run cross-validation"
-                : "Automatically split into train & test sets in the next step"
+                ? "Used for model fitting and cross-validation"
+                : "Split into train and evaluation sets in the next step"
             }
             file={trainFile}
             onSelectFile={setTrainFile}
@@ -204,7 +206,7 @@ export default function StepUpload({ datasetSession, onDatasetLoaded, onContinue
           {uploadMode === "dual" && (
             <DropZone
               title="Test / Evaluation Dataset"
-              subtitle="Evaluates model metrics (if target column exists) or generates predictions"
+              subtitle="Evaluates metrics if target exists, or outputs batch predictions"
               file={testFile}
               onSelectFile={setTestFile}
               onClear={() => setTestFile(null)}
@@ -213,40 +215,35 @@ export default function StepUpload({ datasetSession, onDatasetLoaded, onContinue
         </div>
 
         {error && (
-          <div className="mt-4 px-4 py-3 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-700 font-medium">
+          <div className="mt-4 px-3.5 py-2.5 rounded-[3px] bg-rose-50 border border-rose-300 text-xs text-rose-800 font-medium">
             {error}
           </div>
         )}
 
-        <div className="mt-5 flex flex-wrap items-center justify-between gap-4">
-          <div className="text-xs text-slate-500">
-            Supports <span className="font-mono text-slate-700">.csv</span>,{" "}
-            <span className="font-mono text-slate-700">.xlsx</span>,{" "}
-            <span className="font-mono text-slate-700">.xls</span>,{" "}
-            <span className="font-mono text-slate-700">.json</span>,{" "}
-            <span className="font-mono text-slate-700">.txt</span>
+        <div className="mt-4 pt-4 border-t border-neutral-100 flex flex-wrap items-center justify-between gap-4">
+          <div className="text-xs text-neutral-500 font-mono">
+            Supported: .csv · .xlsx · .xls · .json · .txt · .html
           </div>
           <button
             type="button"
             disabled={loading || !trainFile || (uploadMode === "dual" && !testFile)}
             onClick={handleUpload}
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-indigo-600 text-white text-sm font-semibold hover:bg-indigo-700 disabled:opacity-45 disabled:cursor-not-allowed transition-colors shadow-sm"
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-[3px] bg-neutral-900 text-white text-xs font-semibold hover:bg-neutral-800 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
           >
-            {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <FileUp className="w-4 h-4" />}
+            {loading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <FileUp className="w-3.5 h-3.5" />}
             Load Dataset{uploadMode === "dual" ? "s" : ""}
           </button>
         </div>
       </div>
 
-      {/* Quick sample datasets */}
-      <div className="bg-slate-50/80 border border-slate-200 rounded-2xl p-5">
+      {/* Reference Sample Datasets */}
+      <div className="bg-neutral-50 border border-neutral-200 rounded-[4px] p-4">
         <div className="flex items-center justify-between gap-2 mb-3">
-          <div className="flex items-center gap-2">
-            <Sparkles className="w-4 h-4 text-indigo-600" />
-            <h3 className="text-sm font-semibold text-slate-900">Quick-Load Sample Datasets</h3>
-          </div>
-          <span className="text-xs text-slate-500">
-            Loads as {uploadMode === "dual" ? "80/20 Train + Test pair" : "Single dataset"}
+          <h3 className="text-xs font-semibold uppercase tracking-wider text-neutral-800">
+            Reference Benchmark Datasets
+          </h3>
+          <span className="text-[11px] font-mono text-neutral-500">
+            Mode: {uploadMode === "dual" ? "80/20 Train + Test split" : "Single dataset"}
           </span>
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5">
@@ -256,95 +253,94 @@ export default function StepUpload({ datasetSession, onDatasetLoaded, onContinue
               type="button"
               disabled={loading}
               onClick={() => handleLoadSample(s.id)}
-              className="text-left p-3.5 rounded-xl bg-white border border-slate-200 hover:border-indigo-400 hover:shadow-sm transition-all group"
+              className="text-left p-3 rounded-[3px] bg-white border border-neutral-200 hover:border-neutral-900 transition-colors group"
             >
-              <div className="text-xs font-semibold text-slate-900 group-hover:text-indigo-700">{s.label}</div>
-              <div className="text-[11px] text-slate-500 mt-0.5">{s.tag}</div>
-              <div className="text-[10px] font-mono text-slate-400 mt-1.5">{s.rows} rows</div>
+              <div className="text-xs font-semibold text-neutral-900 group-hover:text-sky-800">{s.label}</div>
+              <div className="text-[11px] text-neutral-500 mt-0.5">{s.tag}</div>
+              <div className="text-[10px] font-mono text-neutral-400 mt-1.5">{s.rows} rows</div>
             </button>
           ))}
         </div>
       </div>
 
-      {/* Dataset preview once loaded */}
+      {/* Dataset Preview Table */}
       {datasetSession && (
-        <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-soft">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-4">
+        <div className="bg-white border border-neutral-200 rounded-[4px] p-5">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 mb-4 border-b border-neutral-200">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
-                <Table2 className="w-5 h-5" />
+              <div className="w-9 h-9 rounded-[3px] bg-neutral-100 border border-neutral-200 text-neutral-700 flex items-center justify-center">
+                <Table2 className="w-4 h-4" />
               </div>
               <div>
                 <div className="flex items-center gap-2">
-                  <h3 className="text-base font-semibold text-slate-900">
-                    Loaded: {datasetSession.train_filename}
+                  <h3 className="text-sm font-semibold text-neutral-900 font-mono">
+                    {datasetSession.train_filename}
                   </h3>
-                  <span className="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
-                    {datasetSession.mode === "dual" ? "2 Datasets" : "1 Dataset"}
+                  <span className="px-2 py-0.5 rounded-[2px] text-[10px] font-mono font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200">
+                    {datasetSession.mode === "dual" ? "2 DATASETS" : "1 DATASET"}
                   </span>
                 </div>
-                <p className="text-xs text-slate-500 mt-0.5">
-                  {datasetSession.train_info.rows} rows × {datasetSession.train_info.columns_count} columns ·{" "}
+                <p className="text-xs text-neutral-500 mt-0.5 font-mono">
+                  {datasetSession.train_info.rows} rows × {datasetSession.train_info.columns_count} cols ·{" "}
                   {datasetSession.train_info.total_missing} missing cells
                   {datasetSession.test_info &&
-                    ` · Test: ${datasetSession.test_info.rows} rows × ${datasetSession.test_info.columns_count} cols`}
+                    ` · test: ${datasetSession.test_info.rows} rows × ${datasetSession.test_info.columns_count} cols`}
                 </p>
               </div>
             </div>
 
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2.5">
               {datasetSession.test_info && (
-                <div className="inline-flex p-1 rounded-lg bg-slate-100 border border-slate-200 text-xs">
+                <div className="inline-flex border border-neutral-300 rounded-[3px] overflow-hidden text-xs bg-neutral-50">
                   <button
                     type="button"
                     onClick={() => setPreviewTab("train")}
-                    className={`px-2.5 py-1 rounded-md font-medium ${
-                      previewTab === "train" ? "bg-white text-slate-900 shadow-sm" : "text-slate-500"
+                    className={`px-2.5 py-1 font-medium border-r border-neutral-300 ${
+                      previewTab === "train" ? "bg-neutral-900 text-white" : "text-neutral-600"
                     }`}
                   >
-                    Train Preview
+                    Train
                   </button>
                   <button
                     type="button"
                     onClick={() => setPreviewTab("test")}
-                    className={`px-2.5 py-1 rounded-md font-medium ${
-                      previewTab === "test" ? "bg-white text-slate-900 shadow-sm" : "text-slate-500"
+                    className={`px-2.5 py-1 font-medium ${
+                      previewTab === "test" ? "bg-neutral-900 text-white" : "text-neutral-600"
                     }`}
                   >
-                    Test Preview
+                    Test
                   </button>
                 </div>
               )}
               <button
                 type="button"
                 onClick={onContinue}
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800 transition-colors"
+                className="px-4 py-2 rounded-[3px] bg-sky-700 text-white text-xs font-semibold hover:bg-sky-800 transition-colors"
               >
-                <Layers className="w-3.5 h-3.5" />
-                Select Output &amp; Features →
+                Configure Output &amp; Features →
               </button>
             </div>
           </div>
 
-          <div className="overflow-x-auto border border-slate-200 rounded-xl">
+          <div className="overflow-x-auto border border-neutral-200 rounded-[3px]">
             <table className="w-full text-xs text-left border-collapse">
-              <thead className="bg-slate-50 border-b border-slate-200">
+              <thead className="bg-neutral-50 border-b border-neutral-200">
                 <tr>
                   {activePreview?.columns.map((c) => (
-                    <th key={c.name} className="px-3 py-2.5 font-semibold text-slate-700 whitespace-nowrap">
+                    <th key={c.name} className="px-3 py-2 font-semibold text-neutral-800 whitespace-nowrap border-r border-neutral-100 last:border-r-0">
                       <div>{c.name}</div>
-                      <div className="text-[10px] font-normal text-slate-400 font-mono">{c.inferred_type}</div>
+                      <div className="text-[10px] font-normal text-neutral-400 font-mono">{c.inferred_type}</div>
                     </th>
                   ))}
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-neutral-100 font-mono">
                 {activePreview?.preview.slice(0, 8).map((row, idx) => (
-                  <tr key={idx} className="hover:bg-slate-50/70">
+                  <tr key={idx} className="hover:bg-neutral-50">
                     {activePreview.columns.map((c) => (
-                      <td key={c.name} className="px-3 py-2 text-slate-600 whitespace-nowrap max-w-[180px] truncate">
+                      <td key={c.name} className="px-3 py-1.5 text-neutral-600 whitespace-nowrap max-w-[180px] truncate border-r border-neutral-100 last:border-r-0">
                         {row[c.name] === null || row[c.name] === undefined ? (
-                          <span className="text-rose-400 italic">null</span>
+                          <span className="text-rose-600 italic">null</span>
                         ) : (
                           String(row[c.name])
                         )}
@@ -360,4 +356,3 @@ export default function StepUpload({ datasetSession, onDatasetLoaded, onContinue
     </div>
   );
 }
-

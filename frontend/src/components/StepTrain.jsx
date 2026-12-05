@@ -7,7 +7,6 @@ import {
   Play,
   RotateCcw,
   Sliders,
-  Sparkles,
   Square,
   Trophy,
   Zap,
@@ -62,7 +61,7 @@ export default function StepTrain({
     [config.problemType, modelCatalog]
   );
 
-  // ---------------- AutoML State ----------------
+  // AutoML State
   const [selectedAutoModels, setSelectedAutoModels] = useState([]);
   const [searchMode, setSearchMode] = useState("fast");
   const [cvFolds, setCvFolds] = useState(5);
@@ -73,7 +72,7 @@ export default function StepTrain({
   const [autoError, setAutoError] = useState("");
   const pollRef = useRef(null);
 
-  // ---------------- Custom Model State ----------------
+  // Custom Model State
   const [customModelId, setCustomModelId] = useState("");
   const [tuningMode, setTuningMode] = useState("single"); // "single" | "grid"
   const [customParams, setCustomParams] = useState({});
@@ -92,7 +91,9 @@ export default function StepTrain({
     setCustomParams(buildDefaultParams(first));
     const initGrid = {};
     Object.entries(first.grid_default || {}).forEach(([k, v]) => {
-      initGrid[k] = Array.isArray(v) ? v.map((x) => (x === null ? "None" : Array.isArray(x) ? `(${x.join(", ")})` : String(x))).join(", ") : String(v);
+      initGrid[k] = Array.isArray(v)
+        ? v.map((x) => (x === null ? "None" : Array.isArray(x) ? `(${x.join(", ")})` : String(x))).join(", ")
+        : String(v);
     });
     setGridInputs(initGrid);
     setRawJsonText(JSON.stringify(first.grid_default || {}, null, 2));
@@ -136,7 +137,13 @@ export default function StepTrain({
     }
     setAutoError("");
     setAutoRunning(true);
-    setJobState({ status: "running", completed: 0, total: selectedAutoModels.length, current_model: "Starting...", partial_results: [] });
+    setJobState({
+      status: "running",
+      completed: 0,
+      total: selectedAutoModels.length,
+      current_model: "Starting...",
+      partial_results: [],
+    });
 
     try {
       const { job_id } = await startAutoML({
@@ -196,7 +203,6 @@ export default function StepTrain({
             const raw = gridInputs[p.name];
             if (raw && raw.trim() !== "") {
               if (p.type === "select_tuple") {
-                // Split by '), (' or match parenthesized tuples
                 const matches = raw.match(/\([^)]+\)/g);
                 paramGridPayload[p.name] = matches ? matches : [raw.trim()];
               } else {
@@ -205,7 +211,6 @@ export default function StepTrain({
               }
             }
           }
-          // Preserve hidden fixed keys like probability=True or verbose=-1
           Object.entries(selectedModelMeta.grid_default || {}).forEach(([k, v]) => {
             if (!(k in paramGridPayload) && ["probability", "verbose", "eval_metric"].includes(k)) {
               paramGridPayload[k] = v;
@@ -250,121 +255,120 @@ export default function StepTrain({
   }, [availableModels]);
 
   return (
-    <div className="space-y-6">
-      {/* Studio Mode Tabs */}
-      <div className="bg-white border border-slate-200 rounded-2xl p-2 shadow-soft flex flex-col sm:flex-row gap-2">
-        <button
-          type="button"
-          onClick={() => setModeTab("automl")}
-          className={`flex-1 flex items-center justify-center gap-2.5 py-3 px-4 rounded-xl text-sm font-semibold transition-all ${
-            modeTab === "automl"
-              ? "bg-indigo-600 text-white shadow-sm"
-              : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"
-          }`}
-        >
-          <Trophy className="w-4 h-4" />
-          AutoML: Find Best Model
-        </button>
-        <button
-          type="button"
-          onClick={() => setModeTab("custom")}
-          className={`flex-1 flex items-center justify-center gap-2.5 py-3 px-4 rounded-xl text-sm font-semibold transition-all ${
-            modeTab === "custom"
-              ? "bg-indigo-600 text-white shadow-sm"
-              : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"
-          }`}
-        >
-          <Sliders className="w-4 h-4" />
-          Custom Model &amp; My Own Parameters
-        </button>
-      </div>
+    <div className="space-y-5">
+      {/* Mode Switcher + Context */}
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 pb-3 border-b border-neutral-200">
+        <div className="inline-flex border border-neutral-300 rounded-[3px] overflow-hidden bg-neutral-50 self-start">
+          <button
+            type="button"
+            onClick={() => setModeTab("automl")}
+            className={`inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold border-r border-neutral-300 transition-colors ${
+              modeTab === "automl"
+                ? "bg-neutral-900 text-white"
+                : "text-neutral-700 hover:bg-white"
+            }`}
+          >
+            <Trophy className="w-3.5 h-3.5" />
+            AutoML: Find Best Model
+          </button>
+          <button
+            type="button"
+            onClick={() => setModeTab("custom")}
+            className={`inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold transition-colors ${
+              modeTab === "custom"
+                ? "bg-neutral-900 text-white"
+                : "text-neutral-700 hover:bg-white"
+            }`}
+          >
+            <Sliders className="w-3.5 h-3.5" />
+            Custom Model &amp; Parameters
+          </button>
+        </div>
 
-      {/* Context bar */}
-      <div className="flex flex-wrap items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-600">
-        <span className="font-semibold text-slate-800 capitalize">{config.problemType}</span>
-        <span>·</span>
-        <span>
-          Output: <strong className="text-indigo-700">{config.targetColumns.join(", ")}</strong>
-        </span>
-        <span>·</span>
-        <span>
-          Features: <strong>{config.featureColumns.length}</strong> selected
-        </span>
-        <span>·</span>
-        <span>
-          Scaler: <strong className="capitalize">{config.scaler}</strong>
-        </span>
+        <div className="flex flex-wrap items-center gap-2 text-xs font-mono text-neutral-600">
+          <span className="px-2 py-1 bg-neutral-50 border border-neutral-200 rounded-[2px] capitalize">
+            {config.problemType}
+          </span>
+          <span className="px-2 py-1 bg-neutral-50 border border-neutral-200 rounded-[2px]">
+            target: <strong className="text-sky-800">{config.targetColumns.join(", ")}</strong>
+          </span>
+          <span className="px-2 py-1 bg-neutral-50 border border-neutral-200 rounded-[2px]">
+            features: <strong>{config.featureColumns.length}</strong>
+          </span>
+          <span className="px-2 py-1 bg-neutral-50 border border-neutral-200 rounded-[2px]">
+            scaler: <strong>{config.scaler}</strong>
+          </span>
+        </div>
       </div>
 
       {/* ==================== TAB A: AUTOML BEST MODEL FINDER ==================== */}
       {modeTab === "automl" && (
-        <div className="space-y-6">
-          <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-soft space-y-5">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="space-y-5">
+          <div className="bg-white border border-neutral-200 rounded-[4px] p-5 space-y-5">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-neutral-100">
               <div>
-                <h2 className="text-base font-semibold text-slate-900">
-                  AutoML Best Model Benchmark ({availableModels.length} {config.problemType} models)
+                <h2 className="text-xs font-semibold uppercase tracking-wider text-neutral-900">
+                  AutoML Benchmark ({availableModels.length} {config.problemType} estimators)
                 </h2>
-                <p className="text-xs text-slate-500 mt-0.5">
-                  Automatically tunes, cross-validates, and ranks models to find the top performer for your dataset.
+                <p className="text-xs text-neutral-500 mt-0.5">
+                  Tunes, cross-validates, and ranks candidate models on your dataset.
                 </p>
               </div>
               <button
                 type="button"
                 disabled={autoRunning || selectedAutoModels.length === 0}
                 onClick={handleRunAutoML}
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-indigo-600 text-white text-sm font-semibold hover:bg-indigo-700 disabled:opacity-50 transition-colors shadow-sm shrink-0"
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-[3px] bg-sky-700 text-white text-xs font-semibold hover:bg-sky-800 disabled:opacity-45 transition-colors shrink-0"
               >
-                {autoRunning ? <Loader2 className="w-4 h-4 animate-spin" /> : <Sparkles className="w-4 h-4" />}
-                {autoRunning ? "Benchmarking..." : "Find Best Model"}
+                {autoRunning ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Play className="w-3.5 h-3.5" />}
+                {autoRunning ? "Benchmarking..." : "Run AutoML Benchmark"}
               </button>
             </div>
 
-            {/* Settings Row */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 pt-2">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1.5">Search Mode</label>
-                <div className="grid grid-cols-2 gap-1.5 p-1 bg-slate-100 rounded-xl">
+                <label className="block text-xs font-semibold text-neutral-700 mb-1.5">Search Mode</label>
+                <div className="grid grid-cols-2 border border-neutral-300 rounded-[3px] overflow-hidden bg-neutral-50">
                   <button
                     type="button"
                     onClick={() => setSearchMode("fast")}
-                    className={`py-1.5 px-2 rounded-lg text-xs font-semibold flex items-center justify-center gap-1 ${
-                      searchMode === "fast" ? "bg-white text-slate-900 shadow-sm" : "text-slate-600"
+                    className={`py-1.5 px-2 text-xs font-semibold flex items-center justify-center gap-1 border-r border-neutral-300 ${
+                      searchMode === "fast" ? "bg-neutral-900 text-white" : "text-neutral-700 hover:bg-white"
                     }`}
                   >
-                    <Zap className="w-3 h-3 text-amber-500" /> Fast
+                    <Zap className="w-3 h-3" /> Fast
                   </button>
                   <button
                     type="button"
                     onClick={() => setSearchMode("tuned")}
-                    className={`py-1.5 px-2 rounded-lg text-xs font-semibold flex items-center justify-center gap-1 ${
-                      searchMode === "tuned" ? "bg-white text-slate-900 shadow-sm" : "text-slate-600"
+                    className={`py-1.5 px-2 text-xs font-semibold flex items-center justify-center gap-1 ${
+                      searchMode === "tuned" ? "bg-neutral-900 text-white" : "text-neutral-700 hover:bg-white"
                     }`}
                   >
-                    <Grid className="w-3 h-3 text-indigo-600" /> Full Grid
+                    <Grid className="w-3 h-3" /> Full Grid
                   </button>
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1.5">CV Folds</label>
+                <label className="block text-xs font-semibold text-neutral-700 mb-1.5">CV Folds</label>
                 <select
                   value={cvFolds}
                   onChange={(e) => setCvFolds(Number(e.target.value))}
-                  className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs bg-white text-slate-800"
+                  className="w-full px-3 py-1.5 rounded-[3px] border border-neutral-300 text-xs bg-white text-neutral-800"
                 >
-                  <option value={3}>3-Fold Cross-Validation</option>
-                  <option value={5}>5-Fold Cross-Validation</option>
-                  <option value={10}>10-Fold Cross-Validation</option>
+                  <option value={3}>3-Fold CV</option>
+                  <option value={5}>5-Fold CV</option>
+                  <option value={10}>10-Fold CV</option>
                 </select>
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1.5">Optimize Metric</label>
+                <label className="block text-xs font-semibold text-neutral-700 mb-1.5">Primary Metric</label>
                 <select
                   value={autoScoring}
                   onChange={(e) => setAutoScoring(e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs bg-white text-slate-800"
+                  className="w-full px-3 py-1.5 rounded-[3px] border border-neutral-300 text-xs bg-white text-neutral-800"
                 >
                   {config.problemType === "classification" ? (
                     <>
@@ -383,47 +387,46 @@ export default function StepTrain({
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1.5">Voting Ensemble</label>
+                <label className="block text-xs font-semibold text-neutral-700 mb-1.5">Voting Ensemble</label>
                 <button
                   type="button"
                   onClick={() => setIncludeEnsemble((v) => !v)}
-                  className={`w-full py-2 px-3 rounded-xl border text-xs font-semibold flex items-center justify-between ${
+                  className={`w-full py-1.5 px-3 rounded-[3px] border text-xs font-semibold flex items-center justify-between ${
                     includeEnsemble
-                      ? "bg-emerald-50 border-emerald-200 text-emerald-800"
-                      : "bg-white border-slate-200 text-slate-600"
+                      ? "bg-emerald-50 border-emerald-600 text-emerald-900"
+                      : "bg-white border-neutral-300 text-neutral-600"
                   }`}
                 >
-                  <span>Build Top-3 Ensemble</span>
-                  <span>{includeEnsemble ? "ON" : "OFF"}</span>
+                  <span>Top-3 Ensemble</span>
+                  <span className="font-mono">{includeEnsemble ? "ON" : "OFF"}</span>
                 </button>
               </div>
             </div>
 
-            {/* Model selection checklist */}
-            <div className="pt-3 border-t border-slate-100">
+            <div className="pt-3 border-t border-neutral-200">
               <div className="flex items-center justify-between mb-3">
-                <span className="text-xs font-semibold text-slate-700">
-                  Models Included ({selectedAutoModels.length}/{availableModels.length})
+                <span className="text-xs font-semibold text-neutral-800">
+                  Candidate Models ({selectedAutoModels.length}/{availableModels.length})
                 </span>
-                <div className="flex gap-2">
+                <div className="flex gap-2 text-xs">
                   <button
                     type="button"
                     onClick={() => setSelectedAutoModels(availableModels.map((m) => m.id))}
-                    className="text-xs text-indigo-600 hover:underline font-medium"
+                    className="text-sky-800 hover:underline font-medium"
                   >
                     Select All
                   </button>
-                  <span className="text-slate-300">|</span>
+                  <span className="text-neutral-300">|</span>
                   <button
                     type="button"
                     onClick={() => setSelectedAutoModels([])}
-                    className="text-xs text-slate-500 hover:underline font-medium"
+                    className="text-neutral-500 hover:underline font-medium"
                   >
                     Clear
                   </button>
                 </div>
               </div>
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
                 {availableModels.map((m) => {
                   const checked = selectedAutoModels.includes(m.id);
                   return (
@@ -431,18 +434,18 @@ export default function StepTrain({
                       key={m.id}
                       type="button"
                       onClick={() => toggleAutoModel(m.id)}
-                      className={`text-left p-3 rounded-xl border transition-all flex items-start gap-2.5 ${
+                      className={`text-left p-2.5 rounded-[3px] border transition-colors flex items-start gap-2.5 ${
                         checked
-                          ? "bg-indigo-50/40 border-indigo-200"
-                          : "bg-white border-slate-200 opacity-65 hover:opacity-100"
+                          ? "bg-neutral-50 border-neutral-400"
+                          : "bg-white border-neutral-200 opacity-60 hover:opacity-100"
                       }`}
                     >
-                      <span className="mt-0.5 text-indigo-600">
-                        {checked ? <CheckSquare className="w-4 h-4" /> : <Square className="w-4 h-4 text-slate-300" />}
+                      <span className="mt-0.5 text-sky-700">
+                        {checked ? <CheckSquare className="w-4 h-4" /> : <Square className="w-4 h-4 text-neutral-300" />}
                       </span>
                       <div className="min-w-0">
-                        <div className="text-xs font-semibold text-slate-900 truncate">{m.name}</div>
-                        <div className="text-[11px] text-slate-500">{m.category}</div>
+                        <div className="text-xs font-semibold text-neutral-900 truncate">{m.name}</div>
+                        <div className="text-[11px] text-neutral-500 font-mono">{m.category}</div>
                       </div>
                     </button>
                   );
@@ -451,34 +454,34 @@ export default function StepTrain({
             </div>
 
             {autoError && (
-              <div className="px-4 py-3 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-700 font-medium">
+              <div className="px-3.5 py-2.5 rounded-[3px] bg-rose-50 border border-rose-300 text-xs text-rose-800 font-medium">
                 {autoError}
               </div>
             )}
           </div>
 
-          {/* Live progress card while running */}
+          {/* Live Execution Progress */}
           {autoRunning && jobState && (
-            <div className="bg-white border border-indigo-200 rounded-2xl p-6 shadow-card space-y-4">
+            <div className="bg-white border border-neutral-300 rounded-[4px] p-5 space-y-3">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2.5">
-                  <Loader2 className="w-5 h-5 animate-spin text-indigo-600" />
+                  <Loader2 className="w-4 h-4 animate-spin text-sky-700" />
                   <div>
-                    <div className="text-sm font-semibold text-slate-900">
+                    <div className="text-xs font-semibold text-neutral-900 font-mono">
                       Evaluating: {jobState.current_model}
                     </div>
-                    <div className="text-xs text-slate-500">
-                      Completed {jobState.completed} of {jobState.total} models
+                    <div className="text-xs text-neutral-500 font-mono">
+                      {jobState.completed} / {jobState.total} models complete
                     </div>
                   </div>
                 </div>
-                <span className="text-sm font-mono font-bold text-indigo-600">
+                <span className="text-xs font-mono font-semibold text-sky-800">
                   {Math.round((jobState.completed / Math.max(jobState.total, 1)) * 100)}%
                 </span>
               </div>
-              <div className="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+              <div className="w-full h-2 bg-neutral-100 rounded-[2px] overflow-hidden">
                 <div
-                  className="h-full bg-indigo-600 rounded-full transition-all duration-300"
+                  className="h-full bg-sky-700 transition-all duration-300"
                   style={{ width: `${Math.round((jobState.completed / Math.max(jobState.total, 1)) * 100)}%` }}
                 />
               </div>
@@ -488,10 +491,10 @@ export default function StepTrain({
                   {jobState.partial_results.map((r) => (
                     <div
                       key={r.model_id}
-                      className="flex items-center justify-between px-3 py-2 rounded-lg bg-slate-50 border border-slate-200 text-xs"
+                      className="flex items-center justify-between px-3 py-1.5 rounded-[3px] bg-neutral-50 border border-neutral-200 text-xs"
                     >
-                      <span className="font-medium text-slate-700 truncate mr-2">{r.model_name}</span>
-                      <span className="font-mono font-semibold text-indigo-700">{r.primary_score}</span>
+                      <span className="font-medium text-neutral-700 truncate mr-2">{r.model_name}</span>
+                      <span className="font-mono font-semibold text-sky-800">{r.primary_score}</span>
                     </div>
                   ))}
                 </div>
@@ -501,18 +504,19 @@ export default function StepTrain({
         </div>
       )}
 
-      {/* ==================== TAB B: CUSTOM MODEL & OWN PARAMETERS ==================== */}
+      {/* ==================== TAB B: CUSTOM MODEL & PARAMETERS ==================== */}
       {modeTab === "custom" && (
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          {/* Model Selector Sidebar */}
-          <div className="bg-white border border-slate-200 rounded-2xl p-5 shadow-soft space-y-4 max-h-[680px] overflow-y-auto">
-            <div className="flex items-center gap-2">
-              <Cpu className="w-4 h-4 text-indigo-600" />
-              <h3 className="text-sm font-semibold text-slate-900">Choose a Model</h3>
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
+          <div className="bg-white border border-neutral-200 rounded-[4px] p-4 space-y-4 max-h-[680px] overflow-y-auto">
+            <div className="flex items-center gap-2 pb-2 border-b border-neutral-100">
+              <Cpu className="w-4 h-4 text-neutral-700" />
+              <h3 className="text-xs font-semibold uppercase tracking-wider text-neutral-900">
+                Estimator Catalog
+              </h3>
             </div>
             {Object.entries(groupedModels).map(([cat, models]) => (
-              <div key={cat} className="space-y-1.5">
-                <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 px-1">
+              <div key={cat} className="space-y-1">
+                <div className="text-[10px] font-mono font-semibold uppercase tracking-wider text-neutral-400 px-1 pt-1">
                   {cat}
                 </div>
                 {models.map((m) => {
@@ -522,14 +526,14 @@ export default function StepTrain({
                       key={m.id}
                       type="button"
                       onClick={() => selectCustomModel(m)}
-                      className={`w-full text-left px-3 py-2.5 rounded-xl border transition-all ${
+                      className={`w-full text-left px-3 py-2 rounded-[3px] border transition-colors ${
                         active
-                          ? "bg-indigo-600 text-white border-indigo-600 shadow-sm"
-                          : "bg-white text-slate-800 border-slate-200 hover:border-indigo-300 hover:bg-slate-50"
+                          ? "bg-neutral-900 text-white border-neutral-900"
+                          : "bg-white text-neutral-800 border-neutral-200 hover:border-neutral-400 hover:bg-neutral-50"
                       }`}
                     >
                       <div className="text-xs font-semibold">{m.name}</div>
-                      <div className={`text-[11px] mt-0.5 line-clamp-1 ${active ? "text-indigo-100" : "text-slate-500"}`}>
+                      <div className={`text-[11px] mt-0.5 line-clamp-1 ${active ? "text-neutral-300" : "text-neutral-500"}`}>
                         {m.description}
                       </div>
                     </button>
@@ -539,35 +543,34 @@ export default function StepTrain({
             ))}
           </div>
 
-          {/* Parameter Configuration Panel */}
           {selectedModelMeta && (
-            <div className="lg:col-span-2 bg-white border border-slate-200 rounded-2xl p-6 shadow-soft space-y-5">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-100">
+            <div className="lg:col-span-2 bg-white border border-neutral-200 rounded-[4px] p-5 space-y-5">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-neutral-200">
                 <div>
                   <div className="flex items-center gap-2">
-                    <h2 className="text-base font-semibold text-slate-900">{selectedModelMeta.name}</h2>
-                    <span className="px-2 py-0.5 rounded-full text-[11px] font-medium bg-slate-100 text-slate-600">
+                    <h2 className="text-sm font-semibold text-neutral-900">{selectedModelMeta.name}</h2>
+                    <span className="px-2 py-0.5 rounded-[2px] text-[10px] font-mono bg-neutral-100 text-neutral-700 border border-neutral-200">
                       {selectedModelMeta.category}
                     </span>
                   </div>
-                  <p className="text-xs text-slate-500 mt-0.5">{selectedModelMeta.description}</p>
+                  <p className="text-xs text-neutral-500 mt-0.5">{selectedModelMeta.description}</p>
                 </div>
 
-                <div className="inline-flex p-1 rounded-xl bg-slate-100 border border-slate-200 self-start">
+                <div className="inline-flex border border-neutral-300 rounded-[3px] overflow-hidden bg-neutral-50 self-start">
                   <button
                     type="button"
                     onClick={() => setTuningMode("single")}
-                    className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
-                      tuningMode === "single" ? "bg-white text-slate-900 shadow-sm" : "text-slate-600"
+                    className={`px-3 py-1.5 text-xs font-semibold border-r border-neutral-300 ${
+                      tuningMode === "single" ? "bg-neutral-900 text-white" : "text-neutral-700 hover:bg-white"
                     }`}
                   >
-                    Single Param Set
+                    Single Parameter Set
                   </button>
                   <button
                     type="button"
                     onClick={() => setTuningMode("grid")}
-                    className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
-                      tuningMode === "grid" ? "bg-white text-slate-900 shadow-sm" : "text-slate-600"
+                    className={`px-3 py-1.5 text-xs font-semibold ${
+                      tuningMode === "grid" ? "bg-neutral-900 text-white" : "text-neutral-700 hover:bg-white"
                     }`}
                   >
                     Custom GridSearchCV
@@ -578,30 +581,30 @@ export default function StepTrain({
               {tuningMode === "single" ? (
                 <div className="space-y-4">
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-semibold text-slate-700">
+                    <span className="text-xs font-semibold uppercase tracking-wider text-neutral-700">
                       Hyperparameters ({selectedModelMeta.params.length})
                     </span>
                     <button
                       type="button"
                       onClick={() => setCustomParams(buildDefaultParams(selectedModelMeta))}
-                      className="inline-flex items-center gap-1 text-xs text-slate-500 hover:text-indigo-600 font-medium"
+                      className="inline-flex items-center gap-1 text-xs text-neutral-600 hover:text-neutral-900 font-medium"
                     >
                       <RotateCcw className="w-3 h-3" /> Reset Defaults
                     </button>
                   </div>
 
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                     {selectedModelMeta.params.map((p) => {
                       const val = customParams[p.name] ?? p.default;
                       return (
-                        <div key={p.name} className="p-4 rounded-xl bg-slate-50/70 border border-slate-200 space-y-2">
+                        <div key={p.name} className="p-3.5 rounded-[3px] bg-neutral-50 border border-neutral-200 space-y-2">
                           <div className="flex items-center justify-between gap-2">
-                            <label className="text-xs font-semibold text-slate-800">{p.label}</label>
-                            <span className="text-[11px] font-mono text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded">
+                            <label className="text-xs font-semibold text-neutral-800">{p.label}</label>
+                            <span className="text-[11px] font-mono text-sky-800 bg-white border border-neutral-200 px-1.5 py-0.5 rounded-[2px]">
                               {val === null ? "None" : String(val)}
                             </span>
                           </div>
-                          <p className="text-[11px] text-slate-500">{p.description}</p>
+                          <p className="text-[11px] text-neutral-500">{p.description}</p>
 
                           {(p.type === "select" || p.type === "select_tuple") && (
                             <select
@@ -611,7 +614,7 @@ export default function StepTrain({
                                 const parsed = typeof p.default === "number" ? Number(raw) : raw;
                                 setCustomParams((prev) => ({ ...prev, [p.name]: parsed }));
                               }}
-                              className="w-full px-3 py-2 rounded-lg border border-slate-200 bg-white text-xs text-slate-800"
+                              className="w-full px-2.5 py-1.5 rounded-[3px] border border-neutral-300 bg-white text-xs text-neutral-800"
                             >
                               {p.options.map((opt) => (
                                 <option key={String(opt)} value={String(opt)}>
@@ -625,18 +628,18 @@ export default function StepTrain({
                             <button
                               type="button"
                               onClick={() => setCustomParams((prev) => ({ ...prev, [p.name]: !val }))}
-                              className={`w-full py-2 px-3 rounded-lg border text-xs font-semibold ${
+                              className={`w-full py-1.5 px-3 rounded-[3px] border text-xs font-semibold ${
                                 val
-                                  ? "bg-indigo-600 text-white border-indigo-600"
-                                  : "bg-white text-slate-700 border-slate-200"
+                                  ? "bg-neutral-900 text-white border-neutral-900"
+                                  : "bg-white text-neutral-700 border-neutral-300"
                               }`}
                             >
-                              {val ? "True (Enabled)" : "False (Disabled)"}
+                              {val ? "True" : "False"}
                             </button>
                           )}
 
                           {(p.type === "int" || p.type === "float") && (
-                            <div className="flex items-center gap-3">
+                            <div className="flex items-center gap-2.5">
                               <input
                                 type="range"
                                 min={p.min}
@@ -649,7 +652,7 @@ export default function StepTrain({
                                     [p.name]: p.type === "int" ? parseInt(e.target.value, 10) : parseFloat(e.target.value),
                                   }))
                                 }
-                                className="flex-1 accent-indigo-600"
+                                className="flex-1"
                               />
                               <input
                                 type="number"
@@ -660,10 +663,13 @@ export default function StepTrain({
                                 onChange={(e) =>
                                   setCustomParams((prev) => ({
                                     ...prev,
-                                    [p.name]: p.type === "int" ? parseInt(e.target.value, 10) || p.min : parseFloat(e.target.value) || p.min,
+                                    [p.name]:
+                                      p.type === "int"
+                                        ? parseInt(e.target.value, 10) || p.min
+                                        : parseFloat(e.target.value) || p.min,
                                   }))
                                 }
-                                className="w-20 px-2 py-1 rounded-lg border border-slate-200 bg-white text-xs font-mono"
+                                className="w-20 px-2 py-1 rounded-[3px] border border-neutral-300 bg-white text-xs font-mono"
                               />
                             </div>
                           )}
@@ -674,24 +680,24 @@ export default function StepTrain({
                                 <button
                                   type="button"
                                   onClick={() => setCustomParams((prev) => ({ ...prev, [p.name]: null }))}
-                                  className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold border ${
+                                  className={`px-2 py-1 rounded-[2px] text-[11px] font-semibold border ${
                                     val === null
-                                      ? "bg-indigo-600 text-white border-indigo-600"
-                                      : "bg-white text-slate-600 border-slate-200"
+                                      ? "bg-neutral-900 text-white border-neutral-900"
+                                      : "bg-white text-neutral-600 border-neutral-300"
                                   }`}
                                 >
-                                  Unlimited (None)
+                                  None (Unlimited)
                                 </button>
                                 <button
                                   type="button"
                                   onClick={() => setCustomParams((prev) => ({ ...prev, [p.name]: val ?? 10 }))}
-                                  className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold border ${
+                                  className={`px-2 py-1 rounded-[2px] text-[11px] font-semibold border ${
                                     val !== null
-                                      ? "bg-indigo-600 text-white border-indigo-600"
-                                      : "bg-white text-slate-600 border-slate-200"
+                                      ? "bg-neutral-900 text-white border-neutral-900"
+                                      : "bg-white text-neutral-600 border-neutral-300"
                                   }`}
                                 >
-                                  Custom Depth
+                                  Set Depth
                                 </button>
                               </div>
                               {val !== null && (
@@ -706,7 +712,7 @@ export default function StepTrain({
                                       [p.name]: parseInt(e.target.value, 10) || 1,
                                     }))
                                   }
-                                  className="w-full px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-xs font-mono"
+                                  className="w-full px-2.5 py-1 rounded-[3px] border border-neutral-300 bg-white text-xs font-mono"
                                 />
                               )}
                             </div>
@@ -719,15 +725,15 @@ export default function StepTrain({
               ) : (
                 <div className="space-y-4">
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="text-xs text-slate-600">
-                      Enter comma-separated values per parameter for <strong className="text-slate-900">GridSearchCV</strong>, or edit raw JSON.
+                    <span className="text-xs text-neutral-600">
+                      Enter comma-separated values per parameter for <strong className="text-neutral-900">GridSearchCV</strong>, or edit raw JSON.
                     </span>
                     <button
                       type="button"
                       onClick={() => setRawJsonMode((v) => !v)}
-                      className="px-3 py-1.5 rounded-lg border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                      className="px-3 py-1 rounded-[3px] border border-neutral-300 text-xs font-semibold text-neutral-700 hover:bg-neutral-50"
                     >
-                      {rawJsonMode ? "Switch to Form Inputs" : "Edit Raw JSON Grid"}
+                      {rawJsonMode ? "Form Inputs" : "Raw JSON Grid"}
                     </button>
                   </div>
 
@@ -736,13 +742,13 @@ export default function StepTrain({
                       rows={10}
                       value={rawJsonText}
                       onChange={(e) => setRawJsonText(e.target.value)}
-                      className="w-full p-3.5 rounded-xl border border-slate-200 font-mono text-xs bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+                      className="w-full p-3 rounded-[3px] border border-neutral-300 font-mono text-xs bg-neutral-50 focus:bg-white focus:outline-none focus:border-neutral-900"
                     />
                   ) : (
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                       {selectedModelMeta.params.map((p) => (
-                        <div key={p.name} className="p-3.5 rounded-xl bg-slate-50/70 border border-slate-200 space-y-1.5">
-                          <label className="block text-xs font-semibold text-slate-800">{p.label}</label>
+                        <div key={p.name} className="p-3.5 rounded-[3px] bg-neutral-50 border border-neutral-200 space-y-1.5">
+                          <label className="block text-xs font-semibold text-neutral-800">{p.label}</label>
                           <input
                             type="text"
                             value={gridInputs[p.name] ?? ""}
@@ -750,9 +756,9 @@ export default function StepTrain({
                             onChange={(e) =>
                               setGridInputs((prev) => ({ ...prev, [p.name]: e.target.value }))
                             }
-                            className="w-full px-3 py-2 rounded-lg border border-slate-200 bg-white text-xs font-mono focus:outline-none focus:border-indigo-500"
+                            className="w-full px-2.5 py-1.5 rounded-[3px] border border-neutral-300 bg-white text-xs font-mono focus:outline-none focus:border-neutral-900"
                           />
-                          <p className="text-[10px] text-slate-500">
+                          <p className="text-[10px] text-neutral-500">
                             {p.options ? `Options: ${p.options.join(", ")}` : p.description}
                           </p>
                         </div>
@@ -761,11 +767,11 @@ export default function StepTrain({
                   )}
 
                   <div className="flex items-center gap-3 pt-1">
-                    <label className="text-xs font-semibold text-slate-700">CV Folds:</label>
+                    <label className="text-xs font-semibold text-neutral-700">CV Folds:</label>
                     <select
                       value={cvFolds}
                       onChange={(e) => setCvFolds(Number(e.target.value))}
-                      className="px-3 py-1.5 rounded-lg border border-slate-200 text-xs bg-white"
+                      className="px-3 py-1.5 rounded-[3px] border border-neutral-300 text-xs bg-white"
                     >
                       <option value={3}>3-Fold</option>
                       <option value={5}>5-Fold</option>
@@ -776,20 +782,20 @@ export default function StepTrain({
               )}
 
               {customError && (
-                <div className="px-4 py-3 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-700 font-medium">
+                <div className="px-3.5 py-2.5 rounded-[3px] bg-rose-50 border border-rose-300 text-xs text-rose-800 font-medium">
                   {customError}
                 </div>
               )}
 
-              <div className="pt-3 border-t border-slate-100 flex justify-end">
+              <div className="pt-3 border-t border-neutral-200 flex justify-end">
                 <button
                   type="button"
                   disabled={customRunning}
                   onClick={handleRunCustom}
-                  className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-indigo-600 text-white text-sm font-semibold hover:bg-indigo-700 disabled:opacity-50 transition-colors shadow-sm"
+                  className="inline-flex items-center gap-2 px-5 py-2 rounded-[3px] bg-sky-700 text-white text-xs font-semibold hover:bg-sky-800 disabled:opacity-45 transition-colors"
                 >
-                  {customRunning ? <Loader2 className="w-4 h-4 animate-spin" /> : <Play className="w-4 h-4" />}
-                  {tuningMode === "grid" ? "Run Custom GridSearchCV" : "Train with My Parameters"}
+                  {customRunning ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Play className="w-3.5 h-3.5" />}
+                  {tuningMode === "grid" ? "Run Custom GridSearchCV" : "Train with Custom Parameters"}
                 </button>
               </div>
             </div>
@@ -799,4 +805,3 @@ export default function StepTrain({
     </div>
   );
 }
-
