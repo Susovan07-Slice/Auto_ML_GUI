@@ -67,6 +67,10 @@ export default function StepTrain({
   const [cvFolds, setCvFolds] = useState(5);
   const [autoScoring, setAutoScoring] = useState("");
   const [includeEnsemble, setIncludeEnsemble] = useState(true);
+  const [autoRefineTop, setAutoRefineTop] = useState(true);
+  const [refineTopK, setRefineTopK] = useState(3);
+  const [minGoodScore, setMinGoodScore] = useState(0.6);
+  const [maxTuneRounds, setMaxTuneRounds] = useState(3);
   const [autoRunning, setAutoRunning] = useState(false);
   const [jobState, setJobState] = useState(null);
   const [autoError, setAutoError] = useState("");
@@ -86,6 +90,7 @@ export default function StepTrain({
     if (availableModels.length === 0) return;
     setSelectedAutoModels(availableModels.map((m) => m.id));
     setAutoScoring(config.problemType === "classification" ? "accuracy" : "r2");
+    setMinGoodScore(config.problemType === "classification" ? 0.6 : 0.2);
     const first = availableModels[0];
     setCustomModelId(first.id);
     setCustomParams(buildDefaultParams(first));
@@ -161,6 +166,10 @@ export default function StepTrain({
         cv_folds: cvFolds,
         scoring: autoScoring || null,
         include_ensemble: includeEnsemble,
+        auto_refine_top: autoRefineTop,
+        refine_top_k: refineTopK,
+        min_good_score: minGoodScore,
+        max_tune_rounds: maxTuneRounds,
       });
 
       pollRef.current = setInterval(async () => {
@@ -401,6 +410,68 @@ export default function StepTrain({
                   <span className="font-mono">{includeEnsemble ? "ON" : "OFF"}</span>
                 </button>
               </div>
+            </div>
+
+            {/* Stage 2: Iterative Auto-Tune Top Good Models */}
+            <div className="p-3.5 rounded-[3px] bg-[#f3ede2]/75 border border-stone-300 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+              <div className="flex items-start sm:items-center gap-3">
+                <button
+                  type="button"
+                  onClick={() => setAutoRefineTop((v) => !v)}
+                  className={`px-3 py-1.5 rounded-[3px] border text-xs font-semibold shrink-0 transition-colors ${
+                    autoRefineTop
+                      ? "bg-[#4a3423] text-amber-50 border-[#4a3423]"
+                      : "bg-[#fcfbf8] text-stone-700 border-stone-300"
+                  }`}
+                >
+                  Auto-Tune Top Models: {autoRefineTop ? "ON" : "OFF"}
+                </button>
+                <div className="text-xs text-stone-700">
+                  <strong className="text-[#2c1e14]">Stage 2 Iterative Refinement:</strong> When models achieve good initial results, automatically zoom in around winning parameters across multiple rounds to find the optimal parameter set.
+                </div>
+              </div>
+
+              {autoRefineTop && (
+                <div className="flex flex-wrap items-center gap-3 shrink-0 text-xs">
+                  <label className="inline-flex items-center gap-1.5 text-stone-700 font-medium">
+                    Top
+                    <select
+                      value={refineTopK}
+                      onChange={(e) => setRefineTopK(Number(e.target.value))}
+                      className="px-2 py-1 rounded-[2px] border border-stone-300 bg-[#fcfbf8] font-mono text-xs"
+                    >
+                      <option value={1}>1</option>
+                      <option value={2}>2</option>
+                      <option value={3}>3</option>
+                      <option value={5}>5</option>
+                    </select>
+                    models
+                  </label>
+                  <label className="inline-flex items-center gap-1.5 text-stone-700 font-medium">
+                    Min score
+                    <input
+                      type="number"
+                      step="0.05"
+                      min="-1"
+                      max="1"
+                      value={minGoodScore}
+                      onChange={(e) => setMinGoodScore(parseFloat(e.target.value) || 0)}
+                      className="w-16 px-2 py-1 rounded-[2px] border border-stone-300 bg-[#fcfbf8] font-mono text-xs"
+                    />
+                  </label>
+                  <label className="inline-flex items-center gap-1.5 text-stone-700 font-medium">
+                    Rounds
+                    <select
+                      value={maxTuneRounds}
+                      onChange={(e) => setMaxTuneRounds(Number(e.target.value))}
+                      className="px-2 py-1 rounded-[2px] border border-stone-300 bg-[#fcfbf8] font-mono text-xs"
+                    >
+                      <option value={2}>2</option>
+                      <option value={3}>3</option>
+                    </select>
+                  </label>
+                </div>
+              )}
             </div>
 
             <div className="pt-3 border-t border-stone-200">

@@ -106,7 +106,26 @@ def test_engine_single_and_dual_datasets():
     )
     assert reg_summary["leaderboard"][0]["metrics"]["r2"] > 0.2
     assert reg_summary["leaderboard"][0]["metrics"]["adjusted_r2"] is not None
-    print("[PASS] ML engine single, dual, custom params, custom grid, AutoML classification & regression")
+
+    # 4. Stage-2 iterative auto-refinement on Iris
+    refined_summary, _, _ = run_automl_benchmark(
+        model_ids=["LogisticRegression", "RandomForestClassifier", "SVC"],
+        search_mode="fast",
+        problem_type="classification",
+        data_bundle=bundle,
+        preprocessing_cfg={"scaler": "standard"},
+        cv_folds=3,
+        include_ensemble=True,
+        auto_refine_top=True,
+        refine_top_k=2,
+        min_good_score=0.6,
+        max_tune_rounds=3,
+    )
+    assert len(refined_summary["auto_refined_ids"]) >= 1
+    tuned_entries = [r for r in refined_summary["leaderboard"] if r.get("tuning_report")]
+    assert len(tuned_entries) >= 1
+    assert len(tuned_entries[0]["tuning_report"]["round_history"]) >= 2
+    print("[PASS] ML engine single, dual, custom params, custom grid, Stage-2 iterative auto-tuning, classification & regression")
 
 
 def test_http_server_e2e():
@@ -121,7 +140,7 @@ def test_http_server_e2e():
         # Check SPA HTML served
         with urllib.request.urlopen(f"{base}/") as r:
             html = r.read().decode("utf-8")
-            assert "AutoML Studio" in html
+            assert "AutoML Workbench" in html
 
         # Check /api/models
         with urllib.request.urlopen(f"{base}/api/models") as r:
@@ -187,7 +206,55 @@ def test_http_server_e2e():
             csv_text = r.read().decode("utf-8")
             assert "predicted_target" in csv_text
 
-        print("[PASS] HTTP API E2E (SPA, models, dual dataset, custom train, predict, downloads)")
+        # Deep Auto-Tune endpoint (/api/train/autotune)
+        tune_payload = json.dumps(
+            {
+                "dataset_id": ds_id,
+                "feature_columns": ["sepal length (cm)", "sepal width (cm)", "petal length (cm)", "petal width (cm)"],
+                "target_columns": ["species"],
+                "problem_type": "classification",
+                "candidate_models": [
+                    {
+                        "model_id": "SVC",
+                        "primary_score": custom_resp["metrics"]["accuracy"],
+                        "cv_score": custom_resp["metrics"]["cv_score"],
+                        "best_params": custom_resp["best_params"],
+                    },
+                    {
+                        "model_id": "RandomForestClassifier",
+                        "primary_score": 0.9,
+                        "cv_score": 0.9,
+                        "best_params": {},
+                    },
+                ],
+                "top_k": 2,
+                "min_good_score": 0.6,
+                "max_rounds": 3,
+                "cv_folds": 3,
+                "include_ensemble": True,
+            }
+        ).encode("utf-8")
+        req = urllib.request.Request(
+            f"{base}/api/train/autotune",
+            data=tune_payload,
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        with urllib.request.urlopen(req) as r:
+            tune_job_id = json.loads(r.read().decode("utf-8"))["job_id"]
+
+        tune_status = None
+        for _ in range(120):
+            with urllib.request.urlopen(f"{base}/api/jobs/{tune_job_id}") as r:
+                tune_status = json.loads(r.read().decode("utf-8"))
+            if tune_status["status"] in ("completed", "failed"):
+                break
+            time.sleep(0.5)
+        assert tune_status and tune_status["status"] == "completed", tune_status
+        assert len(tune_status["result"]["leaderboard"]) >= 2
+        assert tune_status["result"]["best_params"]
+
+        print("[PASS] HTTP API E2E (SPA, models, dual dataset, custom train, autotune, predict, downloads)")
     finally:
         srv.should_exit = True
         thread.join(timeout=3)

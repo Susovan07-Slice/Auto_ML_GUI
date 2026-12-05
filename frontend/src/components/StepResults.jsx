@@ -1,18 +1,23 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
   Award,
+  Check,
   CheckCircle2,
+  Copy,
   Download,
   FileSpreadsheet,
   Loader2,
   Play,
+  Sliders,
   Terminal,
   Trophy,
 } from "lucide-react";
 import {
   getDownloadModelUrl,
   getDownloadPredictionsUrl,
+  getJobStatus,
   predictSingleRow,
+  startDeepAutoTune,
 } from "../api";
 import {
   ConfusionMatrixCard,
@@ -46,10 +51,31 @@ export default function StepResults({
   automlResult,
   customResult,
   activeViewMode,
+  onAutoTuneComplete,
   onBackToTrain,
 }) {
   const isAutoML = activeViewMode === "automl" && automlResult;
   const [selectedModelId, setSelectedModelId] = useState(null);
+
+  // Deep Auto-Tune state
+  const [tuneTopK, setTuneTopK] = useState(3);
+  const [tuneMinScore, setTuneMinScore] = useState(config.problemType === "classification" ? 0.6 : 0.2);
+  const [tuneRounds, setTuneRounds] = useState(3);
+  const [tuneRunning, setTuneRunning] = useState(false);
+  const [tuneJob, setTuneJob] = useState(null);
+  const [tuneError, setTuneError] = useState("");
+  const [copiedParams, setCopiedParams] = useState(false);
+  const pollRef = useRef(null);
+
+  useEffect(() => {
+    return () => {
+      if (pollRef.current) clearInterval(pollRef.current);
+    };
+  }, []);
+
+  useEffect(() => {
+    setTuneMinScore(config.problemType === "classification" ? 0.6 : 0.2);
+  }, [config.problemType]);
 
   useEffect(() => {
     if (isAutoML && automlResult?.best_model_id) {
@@ -101,6 +127,88 @@ export default function StepResults({
         "train_validation_split_plus_unlabeled_test_inference"
       ? "Evaluated on Validation Split (Predictions CSV includes Unlabeled Test Dataset)"
       : "Evaluated on Holdout Test Split";
+
+  const handleRunDeepAutoTune = async () => {
+    if (!datasetSession?.dataset_id) return;
+    setTuneError("");
+    setTuneRunning(true);
+
+    const candidates = isAutoML
+      ? automlResult.leaderboard
+          .filter((r) => r.model_id !== "VotingEnsemble")
+          .map((r) => ({
+            model_id: r.model_id,
+            primary_score: r.primary_score,
+            cv_score: r.metrics?.cv_score,
+            best_params: r.best_params,
+          }))
+      : [
+          {
+            model_id: activeModel.model_id,
+            primary_score: activeModel.primary_score,
+            cv_score: activeModel.metrics?.cv_score,
+            best_params: activeModel.best_params,
+          },
+        ];
+
+    setTuneJob({
+      status: "running",
+      completed: 0,
+      total: isAutoML ? Math.min(tuneTopK, candidates.length) : 1,
+      current_model: "Initializing iterative auto-tuning...",
+    });
+
+    try {
+      const { job_id } = await startDeepAutoTune({
+        dataset_id: datasetSession.dataset_id,
+        feature_columns: config.featureColumns,
+        target_columns: config.targetColumns,
+        problem_type: problemType,
+        column_types: config.columnTypes,
+        num_imputer: config.numImputer,
+        cat_imputer: config.catImputer,
+        scaler: config.scaler,
+        test_size: config.testSize,
+        candidate_models: candidates,
+        top_k: isAutoML ? tuneTopK : 1,
+        min_good_score: tuneMinScore,
+        max_rounds: tuneRounds,
+        cv_folds: 5,
+        include_ensemble: Boolean(isAutoML),
+      });
+
+      pollRef.current = setInterval(async () => {
+        try {
+          const st = await getJobStatus(job_id);
+          setTuneJob(st);
+          if (st.status === "completed") {
+            clearInterval(pollRef.current);
+            setTuneRunning(false);
+            if (onAutoTuneComplete) onAutoTuneComplete(st.result);
+            if (st.result?.best_model_id) setSelectedModelId(st.result.best_model_id);
+          } else if (st.status === "failed") {
+            clearInterval(pollRef.current);
+            setTuneRunning(false);
+            setTuneError(st.error || "Auto-tuning failed.");
+          }
+        } catch (err) {
+          clearInterval(pollRef.current);
+          setTuneRunning(false);
+          setTuneError(err.message);
+        }
+      }, 700);
+    } catch (err) {
+      setTuneRunning(false);
+      setTuneError(err.message);
+    }
+  };
+
+  const handleCopyParams = () => {
+    const json = JSON.stringify(activeModel.best_params || {}, null, 2);
+    navigator.clipboard?.writeText(json);
+    setCopiedParams(true);
+    setTimeout(() => setCopiedParams(false), 1800);
+  };
 
   const handlePredict = async (e) => {
     e.preventDefault();
@@ -194,6 +302,104 @@ export default function StepResults({
           </div>
         </div>
       </div>
+
+      {/* Iterative Auto-Tuning Control Bar */}
+      {activeModel.model_id !== "VotingEnsemble" || isAutoML ? (
+        <div className="bg-[#fcfbf8] border border-stone-300 rounded-[4px] shadow-[0_1px_3px_rgba(0,0,0,0.05)] p-4 space-y-3">
+          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+            <div className="flex items-start gap-3">
+              <div className="w-8 h-8 rounded-[3px] bg-amber-50 border border-amber-300 text-amber-800 flex items-center justify-center shrink-0">
+                <Sliders className="w-4 h-4" />
+              </div>
+              <div>
+                <h3 className="text-xs font-semibold uppercase tracking-wider text-[#2c1e14]">
+                  Iterative Parameter Auto-Tuning
+                </h3>
+                <p className="text-xs text-stone-600 mt-0.5">
+                  {isAutoML
+                    ? "Results look good? Automatically tune the top performing models across multiple neighborhood zoom rounds until optimal parameters converge."
+                    : `Automatically run multi-round neighborhood search around ${activeModel.model_name} to find its optimal parameter set.`}
+                </p>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2.5 shrink-0 text-xs">
+              {isAutoML && (
+                <>
+                  <label className="inline-flex items-center gap-1.5 text-stone-700 font-medium">
+                    Top
+                    <select
+                      value={tuneTopK}
+                      onChange={(e) => setTuneTopK(Number(e.target.value))}
+                      className="px-2 py-1 rounded-[2px] border border-stone-300 bg-[#f6f1e8] font-mono text-xs"
+                    >
+                      <option value={1}>1</option>
+                      <option value={2}>2</option>
+                      <option value={3}>3</option>
+                      <option value={5}>5</option>
+                    </select>
+                  </label>
+                  <label className="inline-flex items-center gap-1.5 text-stone-700 font-medium">
+                    Min Score
+                    <input
+                      type="number"
+                      step="0.05"
+                      min="-1"
+                      max="1"
+                      value={tuneMinScore}
+                      onChange={(e) => setTuneMinScore(parseFloat(e.target.value) || 0)}
+                      className="w-16 px-2 py-1 rounded-[2px] border border-stone-300 bg-[#f6f1e8] font-mono text-xs"
+                    />
+                  </label>
+                </>
+              )}
+              <label className="inline-flex items-center gap-1.5 text-stone-700 font-medium">
+                Rounds
+                <select
+                  value={tuneRounds}
+                  onChange={(e) => setTuneRounds(Number(e.target.value))}
+                  className="px-2 py-1 rounded-[2px] border border-stone-300 bg-[#f6f1e8] font-mono text-xs"
+                >
+                  <option value={2}>2</option>
+                  <option value={3}>3</option>
+                </select>
+              </label>
+              <button
+                type="button"
+                disabled={tuneRunning}
+                onClick={handleRunDeepAutoTune}
+                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-[3px] bg-amber-700 text-white text-xs font-semibold hover:bg-amber-800 disabled:opacity-50 transition-colors"
+              >
+                {tuneRunning ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Play className="w-3.5 h-3.5" />}
+                {tuneRunning ? "Auto-Tuning..." : isAutoML ? "Auto-Tune Top Models" : "Auto-Tune Parameters"}
+              </button>
+            </div>
+          </div>
+
+          {tuneRunning && tuneJob && (
+            <div className="pt-2 border-t border-stone-200 space-y-2">
+              <div className="flex items-center justify-between text-xs font-mono text-stone-700">
+                <span>{tuneJob.current_model}</span>
+                <span>
+                  {tuneJob.completed} / {tuneJob.total}
+                </span>
+              </div>
+              <div className="w-full h-1.5 bg-[#f3ede2] rounded-[2px] overflow-hidden">
+                <div
+                  className="h-full bg-amber-700 transition-all duration-300"
+                  style={{ width: `${Math.round((tuneJob.completed / Math.max(tuneJob.total, 1)) * 100)}%` }}
+                />
+              </div>
+            </div>
+          )}
+
+          {tuneError && (
+            <div className="px-3 py-2 rounded-[3px] bg-rose-50 border border-rose-300 text-xs text-rose-800">
+              {tuneError}
+            </div>
+          )}
+        </div>
+      ) : null}
 
       {/* AutoML Leaderboard */}
       {isAutoML && (
@@ -317,12 +523,24 @@ export default function StepResults({
         </div>
       )}
 
-      {/* Hyperparameters + GridSearch Results */}
+      {/* Hyperparameters + GridSearch / Auto-Tune Convergence */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
         <div className="bg-[#fcfbf8] border border-stone-300 rounded-[4px] shadow-[0_1px_3px_rgba(0,0,0,0.05)] p-4">
-          <h3 className="text-xs font-semibold uppercase tracking-wider text-stone-700 mb-3">
-            Selected / Optimal Hyperparameters
-          </h3>
+          <div className="flex items-center justify-between gap-2 mb-3">
+            <h3 className="text-xs font-semibold uppercase tracking-wider text-stone-700">
+              Selected / Optimal Hyperparameters
+            </h3>
+            {Object.keys(activeModel.best_params || {}).length > 0 && (
+              <button
+                type="button"
+                onClick={handleCopyParams}
+                className="inline-flex items-center gap-1 px-2 py-1 rounded-[2px] border border-stone-300 bg-[#f6f1e8] text-[11px] font-medium text-stone-700 hover:border-[#4a3423]"
+              >
+                {copiedParams ? <Check className="w-3 h-3 text-amber-700" /> : <Copy className="w-3 h-3" />}
+                {copiedParams ? "Copied JSON" : "Copy JSON"}
+              </button>
+            )}
+          </div>
           {Object.keys(activeModel.best_params || {}).length > 0 ? (
             <div className="flex flex-wrap gap-1.5">
               {Object.entries(activeModel.best_params).map(([k, v]) => (
@@ -339,6 +557,56 @@ export default function StepResults({
             <p className="text-xs text-stone-500">Default estimator hyperparameters used.</p>
           )}
         </div>
+
+        {activeModel.tuning_report && (
+          <div className="bg-[#fcfbf8] border border-stone-300 rounded-[4px] shadow-[0_1px_3px_rgba(0,0,0,0.05)] p-4 space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h3 className="text-xs font-semibold uppercase tracking-wider text-stone-700">
+                Parameter Auto-Tuning Convergence
+              </h3>
+              <div className="flex items-center gap-2 text-[11px] font-mono">
+                <span className="px-2 py-0.5 rounded-[2px] bg-amber-50 border border-amber-300 text-amber-900 font-semibold">
+                  {activeModel.tuning_report.initial_test_score} → {activeModel.tuning_report.final_test_score} (
+                  {activeModel.tuning_report.test_delta >= 0 ? "+" : ""}
+                  {activeModel.tuning_report.test_delta})
+                </span>
+                <span className="px-2 py-0.5 rounded-[2px] bg-[#f3ede2] border border-stone-300 text-stone-700">
+                  {activeModel.tuning_report.rounds_run} rounds ·{" "}
+                  {activeModel.tuning_report.converged ? "Converged" : "Complete"}
+                </span>
+              </div>
+            </div>
+
+            <div className="max-h-48 overflow-y-auto border border-stone-200 rounded-[3px]">
+              <table className="w-full text-xs text-left border-collapse">
+                <thead className="bg-[#f3ede2] border-b border-stone-200">
+                  <tr>
+                    <th className="px-3 py-1.5 font-semibold text-stone-700">Stage</th>
+                    <th className="px-3 py-1.5 font-semibold text-stone-700">CV</th>
+                    <th className="px-3 py-1.5 font-semibold text-stone-700">Tested</th>
+                    <th className="px-3 py-1.5 font-semibold text-stone-700">Best Round Parameters</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-stone-200/80">
+                  {activeModel.tuning_report.round_history.map((rh) => (
+                    <tr key={rh.round}>
+                      <td className="px-3 py-1.5 font-medium text-[#2c1e14] whitespace-nowrap">
+                        R{rh.round}: {rh.stage}
+                      </td>
+                      <td className="px-3 py-1.5 font-mono font-semibold text-amber-800">{rh.cv_score}</td>
+                      <td className="px-3 py-1.5 font-mono text-stone-600">{rh.combinations_tested}</td>
+                      <td className="px-3 py-1.5 font-mono text-[11px] text-stone-600">
+                        {Object.entries(rh.best_params || {})
+                          .map(([k, v]) => `${k}=${v}`)
+                          .join(", ")}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        )}
 
         {activeModel.grid_results?.length > 0 && (
           <div className="bg-[#fcfbf8] border border-stone-300 rounded-[4px] shadow-[0_1px_3px_rgba(0,0,0,0.05)] p-4">

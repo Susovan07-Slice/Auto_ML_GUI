@@ -1671,6 +1671,422 @@ def _build_export_predictions_df(pipeline: Pipeline, data_bundle: Dict[str, Any]
     return df_out
 
 
+def _build_zoom_grid(
+    model_id: str,
+    current_params: Dict[str, Any],
+    round_idx: int,
+) -> Dict[str, List[Any]]:
+    """
+    Generate a zoomed-in neighborhood parameter grid around `current_params`
+    for multi-round iterative AutoML refinement.
+    """
+    meta = MODEL_CATALOG[model_id]
+    param_specs = {p["name"]: p for p in meta.get("params", [])}
+    default_grid = meta.get("grid_default", {})
+    zoom_grid: Dict[str, List[Any]] = {}
+
+    # Tighter spread on later rounds
+    spread = 0.35 if round_idx == 2 else 0.18
+
+    for name, spec in param_specs.items():
+        ptype = spec["type"]
+        cur = current_params.get(name, spec.get("default"))
+
+        if ptype == "int":
+            lo, hi = int(spec["min"]), int(spec["max"])
+            try:
+                cur_int = int(cur) if cur is not None else int(spec["default"])
+            except Exception:
+                cur_int = int(spec["default"])
+            delta = max(1, int(round(abs(cur_int) * spread)))
+            if hi - lo <= 20:
+                delta = 1 if round_idx >= 3 else 2
+            cands = sorted(set([
+                max(lo, min(hi, cur_int - delta)),
+                max(lo, min(hi, cur_int)),
+                max(lo, min(hi, cur_int + delta)),
+            ]))
+            zoom_grid[name] = cands
+
+        elif ptype == "int_nullable":
+            lo, hi = int(spec["min"]), int(spec["max"])
+            if cur in (None, "None", "none", 0, ""):
+                zoom_grid[name] = [None, 10, 20] if round_idx == 2 else [None, 12]
+            else:
+                try:
+                    d = int(cur)
+                except Exception:
+                    d = 10
+                step = 2 if round_idx == 2 else 1
+                cands: List[Any] = sorted(set([
+                    max(lo, min(hi, d - step)),
+                    max(lo, min(hi, d)),
+                    max(lo, min(hi, d + step)),
+                ]))
+                zoom_grid[name] = cands
+
+        elif ptype == "float":
+            lo, hi = float(spec["min"]), float(spec["max"])
+            try:
+                cur_f = float(cur) if cur is not None else float(spec["default"])
+            except Exception:
+                cur_f = float(spec["default"])
+            if cur_f <= 0:
+                cands = sorted(set([round(lo, 6), round(min(hi, lo + float(spec["step"])), 6)]))
+            else:
+                factors = [0.65, 1.0, 1.5] if round_idx == 2 else [0.85, 1.0, 1.2]
+                cands = sorted(set([
+                    round(max(lo, min(hi, cur_f * f)), 8)
+                    for f in factors
+                ]))
+            zoom_grid[name] = cands
+
+        elif ptype in ("select", "select_tuple"):
+            if round_idx == 2:
+                opts = list(default_grid.get(name, spec.get("options", [cur])))
+                if cur not in opts and cur is not None:
+                    opts = [cur] + opts
+                zoom_grid[name] = opts[:2]
+            else:
+                zoom_grid[name] = [cur] if cur is not None else [spec["default"]]
+
+        elif ptype == "bool":
+            zoom_grid[name] = [bool(cur)] if round_idx >= 3 else [True, False]
+
+    # Preserve fixed safety params (probability=True, verbose=-1, eval_metric=logloss)
+    for k in ("probability", "verbose", "eval_metric"):
+        if k in default_grid:
+            zoom_grid[k] = default_grid[k]
+
+    return zoom_grid
+
+
+def iterative_autotune_model(
+    model_id: str,
+    problem_type: str,
+    data_bundle: Dict[str, Any],
+    preprocessing_cfg: Dict[str, Any],
+    initial_params: Optional[Dict[str, Any]] = None,
+    initial_test_score: Optional[float] = None,
+    initial_cv_score: Optional[float] = None,
+    cv_folds: int = 5,
+    scoring: Optional[str] = None,
+    max_rounds: int = 3,
+    include_boundary: bool = False,
+) -> Tuple[Dict[str, Any], Pipeline, pd.DataFrame]:
+    """
+    Iteratively tune a promising model across up to `max_rounds` refinement rounds:
+      Round 1: Broad exploration grid
+      Round 2: Zoomed neighborhood search around Round 1 optimum
+      Round 3: Fine local polish (stops early if CV score converged)
+    """
+    t0 = time.perf_counter()
+    preprocessor, num_cols, cat_cols = build_preprocessor(
+        data_bundle["X_train"],
+        list(data_bundle["X_train"].columns),
+        column_types=preprocessing_cfg.get("column_types"),
+        num_imputer=preprocessing_cfg.get("num_imputer", "median"),
+        cat_imputer=preprocessing_cfg.get("cat_imputer", "most_frequent"),
+        scaler_name=preprocessing_cfg.get("scaler", "standard"),
+    )
+
+    is_multi = data_bundle["is_multi_output"]
+    base_est = _create_estimator(model_id, {})
+    est = (
+        (MultiOutputClassifier(base_est) if problem_type == "classification" else MultiOutputRegressor(base_est))
+        if is_multi
+        else base_est
+    )
+    pipe = Pipeline([("preprocessor", preprocessor), ("model", est)])
+
+    X_train = data_bundle["X_train"]
+    y_train = data_bundle["y_train"]
+    cv_splitter = _safe_cv_splitter(problem_type, y_train, cv_folds, is_multi)
+    default_scoring = "accuracy" if problem_type == "classification" else "r2"
+    metric_name = scoring or default_scoring
+
+    # Establish baseline CV score if not provided
+    best_cv = initial_cv_score
+    if best_cv is None and cv_splitter is not None:
+        try:
+            base_pipe = Pipeline([("preprocessor", preprocessor), ("model", _create_estimator(model_id, initial_params or {}))])
+            if is_multi:
+                base_pipe = Pipeline([
+                    ("preprocessor", preprocessor),
+                    ("model", MultiOutputClassifier(_create_estimator(model_id, initial_params or {})) if problem_type == "classification" else MultiOutputRegressor(_create_estimator(model_id, initial_params or {}))),
+                ])
+            best_cv = float(np.mean(cross_val_score(base_pipe, X_train, y_train, cv=cv_splitter, scoring=metric_name, n_jobs=1)))
+        except Exception:
+            best_cv = None
+
+    current_best_params: Dict[str, Any] = dict(initial_params or {})
+    best_overall_cv: float = best_cv if best_cv is not None else -1e9
+    best_estimator: Optional[Pipeline] = None
+    round_history: List[Dict[str, Any]] = []
+    converged = False
+    stage_labels = {1: "Broad Search", 2: "Neighborhood Zoom", 3: "Fine Polish"}
+
+    for r_idx in range(1, max(1, min(max_rounds, 4)) + 1):
+        if r_idx == 1:
+            raw_grid = dict(MODEL_CATALOG[model_id]["grid_default"])
+        else:
+            raw_grid = _build_zoom_grid(model_id, current_best_params, r_idx)
+
+        norm_grid = _normalize_param_grid(raw_grid, is_multi)
+        total_combos = 1
+        for vals in norm_grid.values():
+            total_combos *= len(vals)
+
+        if cv_splitter is not None:
+            if total_combos > 16:
+                search = RandomizedSearchCV(
+                    pipe,
+                    param_distributions=norm_grid,
+                    n_iter=12,
+                    cv=cv_splitter,
+                    scoring=metric_name,
+                    n_jobs=1,
+                    random_state=42 + r_idx,
+                    error_score="raise",
+                )
+            else:
+                search = GridSearchCV(
+                    pipe,
+                    param_grid=norm_grid,
+                    cv=cv_splitter,
+                    scoring=metric_name,
+                    n_jobs=1,
+                    error_score="raise",
+                )
+            search.fit(X_train, y_train)
+            round_cv = float(search.best_score_)
+            round_params = _stringify_params(search.best_params_)
+            round_est = search.best_estimator_
+        else:
+            pipe.fit(X_train, y_train)
+            round_cv = 0.0
+            round_params = current_best_params
+            round_est = pipe
+
+        round_history.append(
+            {
+                "round": r_idx,
+                "stage": stage_labels.get(r_idx, f"Round {r_idx}"),
+                "combinations_tested": int(min(total_combos, 12) if total_combos > 16 else total_combos),
+                "cv_score": round(round_cv, 4),
+                "best_params": round_params,
+            }
+        )
+
+        improved = round_cv > best_overall_cv + 1e-5
+        if improved or best_estimator is None:
+            best_overall_cv = round_cv
+            current_best_params = round_params
+            best_estimator = round_est
+        elif r_idx >= 2:
+            # Score plateaued — stop early
+            converged = True
+            break
+
+    if best_estimator is None:
+        pipe.fit(X_train, y_train)
+        best_estimator = pipe
+
+    elapsed = time.perf_counter() - t0
+    meta = MODEL_CATALOG[model_id]
+    eval_result = evaluate_fitted_pipeline(
+        pipeline=best_estimator,
+        model_id=model_id,
+        model_name=meta["name"],
+        model_params=current_best_params,
+        problem_type=problem_type,
+        data_bundle=data_bundle,
+        num_cols=num_cols,
+        cat_cols=cat_cols,
+        cv_score=best_overall_cv if best_overall_cv > -1e8 else None,
+        train_time_sec=elapsed,
+        best_params=current_best_params,
+        grid_results=[],
+        include_boundary=include_boundary,
+    )
+
+    final_test = eval_result["primary_score"]
+    baseline_test = initial_test_score if initial_test_score is not None else final_test
+    eval_result["tuning_report"] = {
+        "initial_cv_score": round(float(best_cv), 4) if best_cv is not None else None,
+        "final_cv_score": round(float(best_overall_cv), 4) if best_overall_cv > -1e8 else None,
+        "initial_test_score": round(float(baseline_test), 4),
+        "final_test_score": round(float(final_test), 4),
+        "test_delta": round(float(final_test - baseline_test), 4),
+        "rounds_run": len(round_history),
+        "converged": converged or len(round_history) == max_rounds,
+        "best_params": current_best_params,
+        "round_history": round_history,
+    }
+
+    pred_df = _build_export_predictions_df(best_estimator, data_bundle)
+    return eval_result, best_estimator, pred_df
+
+
+def run_deep_autotune(
+    candidate_models: List[Dict[str, Any]],
+    problem_type: str,
+    data_bundle: Dict[str, Any],
+    preprocessing_cfg: Dict[str, Any],
+    top_k: int = 3,
+    min_good_score: Optional[float] = None,
+    max_rounds: int = 3,
+    cv_folds: int = 5,
+    scoring: Optional[str] = None,
+    include_ensemble: bool = True,
+    progress_callback: Optional[Callable[[int, int, str, Optional[Dict[str, Any]]], None]] = None,
+) -> Tuple[Dict[str, Any], Dict[str, Pipeline], Dict[str, pd.DataFrame]]:
+    """
+    Filter promising models meeting `min_good_score`, iteratively auto-tune the Top `top_k`
+    until convergence, rebuild the Voting Ensemble from tuned winners, and return full reports.
+    """
+    valid_candidates = [
+        c for c in candidate_models
+        if c.get("model_id") in MODEL_CATALOG and MODEL_CATALOG[c["model_id"]]["task"] == problem_type
+    ]
+    if not valid_candidates:
+        raise ValueError("No eligible base models provided for auto-tuning.")
+
+    threshold = (
+        min_good_score
+        if min_good_score is not None
+        else (0.5 if problem_type == "classification" else 0.0)
+    )
+    qualified = [
+        c for c in valid_candidates
+        if (c.get("primary_score") is None or float(c["primary_score"]) >= threshold)
+    ]
+    threshold_met = len(qualified) > 0
+    # If nothing met threshold, still auto-tune the single top candidate so user gets improvement report
+    targets = (qualified if threshold_met else valid_candidates[:1])[:max(1, min(top_k, 5))]
+
+    tuned_results: List[Dict[str, Any]] = []
+    pipelines: Dict[str, Pipeline] = {}
+    pred_dfs: Dict[str, pd.DataFrame] = {}
+    errors: List[Dict[str, str]] = []
+    total = len(targets) + (1 if include_ensemble and not data_bundle["is_multi_output"] and len(targets) >= 2 else 0)
+
+    for idx, cand in enumerate(targets):
+        mid = cand["model_id"]
+        if progress_callback:
+            progress_callback(idx, total, f"Auto-tuning {MODEL_CATALOG[mid]['name']} (up to {max_rounds} rounds)", None)
+        try:
+            res, pipe, pdf = iterative_autotune_model(
+                model_id=mid,
+                problem_type=problem_type,
+                data_bundle=data_bundle,
+                preprocessing_cfg=preprocessing_cfg,
+                initial_params=cand.get("best_params"),
+                initial_test_score=cand.get("primary_score"),
+                initial_cv_score=cand.get("cv_score"),
+                cv_folds=cv_folds,
+                scoring=scoring,
+                max_rounds=max_rounds,
+                include_boundary=False,
+            )
+            tuned_results.append(res)
+            pipelines[mid] = pipe
+            pred_dfs[mid] = pdf
+            if progress_callback:
+                progress_callback(idx + 1, total, MODEL_CATALOG[mid]["name"], res)
+        except Exception as exc:
+            errors.append({"model_id": mid, "model_name": MODEL_CATALOG[mid]["name"], "error": str(exc)})
+
+    if not tuned_results:
+        raise RuntimeError(f"Auto-tuning failed for all target models. First error: {errors[0]['error'] if errors else 'Unknown'}")
+
+    sort_key = scoring if scoring and scoring in tuned_results[0]["metrics"] else ("accuracy" if problem_type == "classification" else "r2")
+    tuned_results.sort(
+        key=lambda r: (r["metrics"].get(sort_key) if r["metrics"].get(sort_key) is not None else -1e9),
+        reverse=True,
+    )
+
+    if include_ensemble and not data_bundle["is_multi_output"] and len(tuned_results) >= 2:
+        if progress_callback:
+            progress_callback(len(targets), total, "Building Tuned Voting Ensemble", None)
+        try:
+            t0 = time.perf_counter()
+            top_members = tuned_results[:3]
+            estimators = [(r["model_id"], clone(pipelines[r["model_id"]].named_steps["model"])) for r in top_members]
+            preprocessor, num_cols, cat_cols = build_preprocessor(
+                data_bundle["X_train"],
+                list(data_bundle["X_train"].columns),
+                column_types=preprocessing_cfg.get("column_types"),
+                num_imputer=preprocessing_cfg.get("num_imputer", "median"),
+                cat_imputer=preprocessing_cfg.get("cat_imputer", "most_frequent"),
+                scaler_name=preprocessing_cfg.get("scaler", "standard"),
+            )
+            if problem_type == "classification":
+                all_proba = all(hasattr(e[1], "predict_proba") for e in estimators)
+                voting_est = VotingClassifier(estimators=estimators, voting="soft" if all_proba else "hard")
+            else:
+                voting_est = VotingRegressor(estimators=estimators)
+            ens_pipe = Pipeline([("preprocessor", preprocessor), ("model", voting_est)])
+            ens_pipe.fit(data_bundle["X_train"], data_bundle["y_train"])
+            elapsed = time.perf_counter() - t0
+            ens_res = evaluate_fitted_pipeline(
+                pipeline=ens_pipe,
+                model_id="VotingEnsemble",
+                model_name=f"Tuned Ensemble ({', '.join(r['model_id'] for r in top_members)})",
+                model_params={"members": [r["model_id"] for r in top_members]},
+                problem_type=problem_type,
+                data_bundle=data_bundle,
+                num_cols=num_cols,
+                cat_cols=cat_cols,
+                cv_score=None,
+                train_time_sec=elapsed,
+                include_boundary=False,
+            )
+            tuned_results.append(ens_res)
+            pipelines["VotingEnsemble"] = ens_pipe
+            pred_dfs["VotingEnsemble"] = _build_export_predictions_df(ens_pipe, data_bundle)
+            tuned_results.sort(
+                key=lambda r: (r["metrics"].get(sort_key) if r["metrics"].get(sort_key) is not None else -1e9),
+                reverse=True,
+            )
+        except Exception as exc:
+            errors.append({"model_id": "VotingEnsemble", "model_name": "Tuned Ensemble", "error": str(exc)})
+
+    best = tuned_results[0]
+    if problem_type == "classification" and best["model_id"] != "VotingEnsemble" and not data_bundle["is_multi_output"]:
+        best_pipe = pipelines[best["model_id"]]
+        best["pca_boundary"] = _compute_pca_decision_boundary(
+            best_pipe,
+            best["model_id"],
+            {},
+            data_bundle["X_train"],
+            data_bundle["y_train"],
+            data_bundle["X_test"],
+            data_bundle["y_test"],
+            best_pipe.predict(data_bundle["X_test"]),
+            data_bundle["class_names"],
+        )
+
+    for rank, r in enumerate(tuned_results, start=1):
+        r["rank"] = rank
+
+    summary = {
+        "mode": "deep_autotune",
+        "problem_type": problem_type,
+        "eval_source": data_bundle["eval_source"],
+        "has_uploaded_test": data_bundle["has_uploaded_test"],
+        "has_test_targets": data_bundle["has_test_targets"],
+        "threshold_used": threshold,
+        "threshold_met": threshold_met,
+        "best_model_id": best["model_id"],
+        "best_model_name": best["model_name"],
+        "best_params": best.get("best_params", {}),
+        "leaderboard": tuned_results,
+        "errors": errors,
+    }
+    return summary, pipelines, pred_dfs
+
+
 def run_automl_benchmark(
     model_ids: List[str],
     search_mode: str,  # "fast" | "tuned"
@@ -1680,10 +2096,15 @@ def run_automl_benchmark(
     cv_folds: int = 5,
     scoring: Optional[str] = None,
     include_ensemble: bool = True,
+    auto_refine_top: bool = False,
+    refine_top_k: int = 3,
+    min_good_score: Optional[float] = None,
+    max_tune_rounds: int = 3,
     progress_callback: Optional[Callable[[int, int, str, Optional[Dict[str, Any]]], None]] = None,
 ) -> Tuple[Dict[str, Any], Dict[str, Pipeline], Dict[str, pd.DataFrame]]:
     """
-    Benchmark all selected models, rank them, optionally build a Top-3 Voting Ensemble,
+    Benchmark all selected models, rank them, optionally auto-tune top promising models
+    iteratively until optimal parameters, optionally build a Top-3 Voting Ensemble,
     and return the complete leaderboard + best model details + fitted pipelines.
     """
     available = [m for m in model_ids if m in MODEL_CATALOG and MODEL_CATALOG[m]["task"] == problem_type]
@@ -1695,7 +2116,8 @@ def run_automl_benchmark(
     pipelines: Dict[str, Pipeline] = {}
     pred_dfs: Dict[str, pd.DataFrame] = {}
 
-    total = len(available) + (1 if include_ensemble and not data_bundle["is_multi_output"] else 0)
+    refine_steps = refine_top_k if auto_refine_top else 0
+    total = len(available) + refine_steps + (1 if include_ensemble and not data_bundle["is_multi_output"] else 0)
 
     for idx, model_id in enumerate(available):
         if progress_callback:
@@ -1735,10 +2157,52 @@ def run_automl_benchmark(
     sort_key = scoring if scoring and scoring in results[0]["metrics"] else ("accuracy" if problem_type == "classification" else "r2")
     results.sort(key=lambda r: (r["metrics"].get(sort_key) if r["metrics"].get(sort_key) is not None else -1e9), reverse=True)
 
+    # Stage 2: Optional iterative auto-tuning of top promising models if results meet threshold
+    auto_refined_ids: List[str] = []
+    if auto_refine_top:
+        threshold = min_good_score if min_good_score is not None else (0.5 if problem_type == "classification" else 0.0)
+        qualifying = [
+            r for r in results
+            if r["primary_score"] is not None and float(r["primary_score"]) >= threshold
+        ][:max(1, min(refine_top_k, 5))]
+        if not qualifying:
+            qualifying = results[:1]
+
+        for r_i, cand in enumerate(qualifying):
+            mid = cand["model_id"]
+            if progress_callback:
+                progress_callback(len(available) + r_i, total, f"Stage 2 Auto-Tuning: {cand['model_name']}", None)
+            try:
+                tuned_res, tuned_pipe, tuned_pdf = iterative_autotune_model(
+                    model_id=mid,
+                    problem_type=problem_type,
+                    data_bundle=data_bundle,
+                    preprocessing_cfg=preprocessing_cfg,
+                    initial_params=cand.get("best_params"),
+                    initial_test_score=cand.get("primary_score"),
+                    initial_cv_score=cand["metrics"].get("cv_score"),
+                    cv_folds=cv_folds,
+                    scoring=scoring,
+                    max_rounds=max_tune_rounds,
+                    include_boundary=False,
+                )
+                # Replace entry if tuned improved or matches
+                for j, existing in enumerate(results):
+                    if existing["model_id"] == mid:
+                        results[j] = tuned_res
+                        break
+                pipelines[mid] = tuned_pipe
+                pred_dfs[mid] = tuned_pdf
+                auto_refined_ids.append(mid)
+            except Exception as exc:
+                errors.append({"model_id": mid, "model_name": f"{cand['model_name']} (Auto-Tune)", "error": str(exc)})
+
+        results.sort(key=lambda r: (r["metrics"].get(sort_key) if r["metrics"].get(sort_key) is not None else -1e9), reverse=True)
+
     # Optional Voting Ensemble from Top 3 models (same preprocessor)
     if include_ensemble and not data_bundle["is_multi_output"] and len(results) >= 2:
         if progress_callback:
-            progress_callback(len(available), total, "Top-3 Voting Ensemble", None)
+            progress_callback(len(available) + refine_steps, total, "Top-3 Voting Ensemble", None)
         try:
             t0 = time.perf_counter()
             top_models = results[:3]
@@ -1814,6 +2278,8 @@ def run_automl_benchmark(
         "has_test_targets": data_bundle["has_test_targets"],
         "best_model_id": best["model_id"],
         "best_model_name": best["model_name"],
+        "best_params": best.get("best_params", {}),
+        "auto_refined_ids": auto_refined_ids,
         "leaderboard": results,
         "errors": errors,
     }

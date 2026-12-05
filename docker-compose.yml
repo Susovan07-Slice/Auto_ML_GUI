@@ -7,3 +7,4 @@ services:
       - "80:7860"
     environment:
       - PORT=7860
+

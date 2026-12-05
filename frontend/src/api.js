@@ -66,6 +66,15 @@ export async function startAutoML(payload) {
   return handleResponse(res);
 }
 
+export async function startDeepAutoTune(payload) {
+  const res = await fetch(`${API_BASE}/api/train/autotune`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+  return handleResponse(res);
+}
+
 export async function getJobStatus(jobId) {
   const res = await fetch(`${API_BASE}/api/jobs/${encodeURIComponent(jobId)}`);
   return handleResponse(res);

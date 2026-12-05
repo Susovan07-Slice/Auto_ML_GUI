@@ -29,3 +29,4 @@ sudo docker compose up -d --build
 echo ""
 echo "Done! Verify locally with: curl http://localhost/api/health"
 echo "Open in browser: http://$(curl -s ifconfig.me)/"
+

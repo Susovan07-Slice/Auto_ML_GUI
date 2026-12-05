@@ -32,6 +32,7 @@ from ml_engine import (
     prepare_datasets,
     read_dataframe_from_bytes,
     run_automl_benchmark,
+    run_deep_autotune,
     train_single_or_grid_model,
 )
 
@@ -95,6 +96,30 @@ class AutoMLRequest(BaseModel):
     random_state: int = 42
     model_ids: List[str] = Field(default_factory=list)
     search_mode: str = "fast"  # "fast" | "tuned"
+    cv_folds: int = 5
+    scoring: Optional[str] = None
+    include_ensemble: bool = True
+    auto_refine_top: bool = False
+    refine_top_k: int = 3
+    min_good_score: Optional[float] = None
+    max_tune_rounds: int = 3
+
+
+class AutoTuneRequest(BaseModel):
+    dataset_id: str
+    feature_columns: List[str]
+    target_columns: List[str]
+    problem_type: str = "classification"
+    column_types: Dict[str, str] = Field(default_factory=dict)
+    num_imputer: str = "median"
+    cat_imputer: str = "most_frequent"
+    scaler: str = "standard"
+    test_size: float = 0.2
+    random_state: int = 42
+    candidate_models: List[Dict[str, Any]]
+    top_k: int = 3
+    min_good_score: Optional[float] = None
+    max_rounds: int = 3
     cv_folds: int = 5
     scoring: Optional[str] = None
     include_ensemble: bool = True
@@ -382,10 +407,118 @@ def start_automl(req: AutoMLRequest) -> Dict[str, Any]:
                 cv_folds=req.cv_folds,
                 scoring=req.scoring,
                 include_ensemble=req.include_ensemble,
+                auto_refine_top=req.auto_refine_top,
+                refine_top_k=req.refine_top_k,
+                min_good_score=req.min_good_score,
+                max_tune_rounds=req.max_tune_rounds,
                 progress_callback=on_progress,
             )
 
             # Register each trained model as a downloadable/predictable run
+            model_run_ids: Dict[str, str] = {}
+            for entry in summary["leaderboard"]:
+                mid = entry["model_id"]
+                rid = str(uuid.uuid4())[:12]
+                RUNS[rid] = {
+                    "pipeline": pipelines[mid],
+                    "pred_df": pred_dfs[mid],
+                    "feature_columns": req.feature_columns,
+                    "target_columns": req.target_columns,
+                    "problem_type": req.problem_type,
+                    "label_encoder": data_bundle["label_encoder"],
+                    "is_multi_output": data_bundle["is_multi_output"],
+                    "model_name": entry["model_name"],
+                    "result": entry,
+                }
+                entry["run_id"] = rid
+                model_run_ids[mid] = rid
+
+            summary["best_run_id"] = model_run_ids.get(summary["best_model_id"])
+            summary["train_rows"] = int(len(data_bundle["X_train"]))
+            summary["test_rows"] = int(len(data_bundle["X_test"]))
+            summary["feature_columns"] = req.feature_columns
+            summary["target_columns"] = req.target_columns
+
+            JOBS[job_id]["result"] = summary
+            JOBS[job_id]["status"] = "completed"
+        except Exception as exc:
+            JOBS[job_id]["error"] = str(exc)
+            JOBS[job_id]["status"] = "failed"
+
+    threading.Thread(target=_worker, daemon=True).start()
+    return {"job_id": job_id}
+
+
+@app.post("/api/train/autotune")
+def start_autotune(req: AutoTuneRequest) -> Dict[str, Any]:
+    ds = DATASETS.get(req.dataset_id)
+    if not ds:
+        raise HTTPException(status_code=404, detail="Dataset session not found. Please re-upload.")
+
+    try:
+        data_bundle = prepare_datasets(
+            train_df=ds["train_df"],
+            test_df=ds.get("test_df"),
+            feature_columns=req.feature_columns,
+            target_columns=req.target_columns,
+            problem_type=req.problem_type,
+            test_size=req.test_size,
+            random_state=req.random_state,
+            column_types=req.column_types,
+        )
+    except Exception as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+    job_id = str(uuid.uuid4())[:12]
+    JOBS[job_id] = {
+        "status": "running",
+        "completed": 0,
+        "total": req.top_k,
+        "current_model": "Preparing iterative parameter auto-tuning...",
+        "partial_results": [],
+        "result": None,
+        "error": None,
+    }
+
+    prep_cfg = {
+        "column_types": req.column_types,
+        "num_imputer": req.num_imputer,
+        "cat_imputer": req.cat_imputer,
+        "scaler": req.scaler,
+    }
+
+    def _worker():
+        try:
+            def on_progress(completed: int, total: int, model_name: str, latest: Optional[Dict[str, Any]]):
+                JOBS[job_id]["completed"] = completed
+                JOBS[job_id]["total"] = total
+                JOBS[job_id]["current_model"] = model_name
+                if latest is not None:
+                    JOBS[job_id]["partial_results"].append(
+                        {
+                            "model_id": latest["model_id"],
+                            "model_name": latest["model_name"],
+                            "primary_score": latest["primary_score"],
+                            "metrics": latest["metrics"],
+                            "train_time_sec": latest["train_time_sec"],
+                            "tuning_report": latest.get("tuning_report"),
+                        }
+                    )
+
+            summary, pipelines, pred_dfs = run_deep_autotune(
+                candidate_models=req.candidate_models,
+                problem_type=req.problem_type,
+                data_bundle=data_bundle,
+                preprocessing_cfg=prep_cfg,
+                top_k=req.top_k,
+                min_good_score=req.min_good_score,
+                max_rounds=req.max_rounds,
+                cv_folds=req.cv_folds,
+                scoring=req.scoring,
+                include_ensemble=req.include_ensemble,
+                progress_callback=on_progress,
+            )
+
             model_run_ids: Dict[str, str] = {}
             for entry in summary["leaderboard"]:
                 mid = entry["model_id"]

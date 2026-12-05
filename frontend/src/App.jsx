@@ -296,6 +296,18 @@ export default function App() {
               automlResult={automlResult}
               customResult={customResult}
               activeViewMode={activeViewMode}
+              onAutoTuneComplete={(summary) => {
+                if (activeViewMode === "automl") {
+                  setAutomlResult(summary);
+                } else if (summary?.leaderboard?.[0]) {
+                  setCustomResult({
+                    ...summary.leaderboard[0],
+                    eval_source: summary.eval_source,
+                    has_uploaded_test: summary.has_uploaded_test,
+                    has_test_targets: summary.has_test_targets,
+                  });
+                }
+              }}
               onBackToTrain={() => goToStep(3)}
             />
           </div>
