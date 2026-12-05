@@ -1,0 +1,9 @@
+services:
+  automl:
+    build: .
+    container_name: automl-workbench
+    restart: unless-stopped
+    ports:
+      - "80:7860"
+    environment:
+      - PORT=7860
