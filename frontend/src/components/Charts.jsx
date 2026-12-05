@@ -1,15 +1,15 @@
 import React, { useMemo } from "react";
 
-// Corporate, non-purple technical palette: steel blue, deep teal, slate, amber, crimson
+// Warm brownish and yellowish-amber chart palette
 const PALETTE = [
-  "#b45309", // sky-700
-  "#5c3d28", // emerald-700
-  "#d97706", // amber-600
-  "#334155", // slate-700
-  "#be123c", // rose-700
-  "#0e7490", // cyan-700
-  "#4d7c0f", // lime-700
-  "#b45309", // amber-700
+  "#b45309", // warm amber
+  "#5c3d28", // espresso brown
+  "#ca8a04", // ochre yellow
+  "#9a3412", // sienna brown
+  "#a16207", // golden brown
+  "#78350f", // chestnut
+  "#65713b", // warm olive
+  "#d97706", // marigold
 ];
 
 export function HorizontalBarCard({
