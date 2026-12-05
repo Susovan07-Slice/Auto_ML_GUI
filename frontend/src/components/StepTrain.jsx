@@ -304,7 +304,7 @@ export default function StepTrain({
       {/* ==================== TAB A: AUTOML BEST MODEL FINDER ==================== */}
       {modeTab === "automl" && (
         <div className="space-y-5">
-          <div className="bg-white border border-neutral-200 rounded-[4px] p-5 space-y-5">
+          <div className="bg-white border border-neutral-300 rounded-[4px] shadow-[0_1px_3px_rgba(0,0,0,0.05)] p-5 space-y-5">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-neutral-100">
               <div>
                 <h2 className="text-xs font-semibold uppercase tracking-wider text-neutral-900">
@@ -507,7 +507,7 @@ export default function StepTrain({
       {/* ==================== TAB B: CUSTOM MODEL & PARAMETERS ==================== */}
       {modeTab === "custom" && (
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
-          <div className="bg-white border border-neutral-200 rounded-[4px] p-4 space-y-4 max-h-[680px] overflow-y-auto">
+          <div className="bg-white border border-neutral-300 rounded-[4px] shadow-[0_1px_3px_rgba(0,0,0,0.05)] p-4 space-y-4 max-h-[680px] overflow-y-auto">
             <div className="flex items-center gap-2 pb-2 border-b border-neutral-100">
               <Cpu className="w-4 h-4 text-neutral-700" />
               <h3 className="text-xs font-semibold uppercase tracking-wider text-neutral-900">
@@ -544,7 +544,7 @@ export default function StepTrain({
           </div>
 
           {selectedModelMeta && (
-            <div className="lg:col-span-2 bg-white border border-neutral-200 rounded-[4px] p-5 space-y-5">
+            <div className="lg:col-span-2 bg-white border border-neutral-300 rounded-[4px] shadow-[0_1px_3px_rgba(0,0,0,0.05)] p-5 space-y-5">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-neutral-200">
                 <div>
                   <div className="flex items-center gap-2">

@@ -25,7 +25,7 @@ export function HorizontalBarCard({
   const maxVal = Math.max(...items.map((d) => Number(d[valueKey]) || 0), 1e-9);
 
   return (
-    <div className="bg-white border border-neutral-200 rounded-[4px] p-4">
+    <div className="bg-white border border-neutral-300 rounded-[4px] shadow-[0_1px_3px_rgba(0,0,0,0.05)] p-4">
       <div className="pb-3 mb-3 border-b border-neutral-100">
         <h3 className="text-xs font-semibold uppercase tracking-wider text-neutral-800">{title}</h3>
         {subtitle && <p className="text-xs text-neutral-500 mt-0.5">{subtitle}</p>}
@@ -61,7 +61,7 @@ export function MiniHistogramCard({ title, bins, labelKey = "bin", valueKey = "c
   const maxCount = Math.max(...bins.map((b) => b[valueKey] || 0), 1);
 
   return (
-    <div className="bg-white border border-neutral-200 rounded-[4px] p-3.5">
+    <div className="bg-white border border-neutral-300 rounded-[4px] shadow-[0_1px_3px_rgba(0,0,0,0.05)] p-3.5">
       <div className="text-xs font-semibold text-neutral-800 mb-2 truncate font-mono" title={title}>
         {title}
       </div>
@@ -108,7 +108,7 @@ export function CorrelationHeatmap({ correlation }) {
   };
 
   return (
-    <div className="bg-white border border-neutral-200 rounded-[4px] p-4">
+    <div className="bg-white border border-neutral-300 rounded-[4px] shadow-[0_1px_3px_rgba(0,0,0,0.05)] p-4">
       <div className="flex items-center justify-between pb-3 mb-3 border-b border-neutral-100">
         <div>
           <h3 className="text-xs font-semibold uppercase tracking-wider text-neutral-800">
@@ -169,7 +169,7 @@ export function ConfusionMatrixCard({ confusionMatrix }) {
   const total = matrix.flat().reduce((a, b) => a + b, 0) || 1;
 
   return (
-    <div className="bg-white border border-neutral-200 rounded-[4px] p-4">
+    <div className="bg-white border border-neutral-300 rounded-[4px] shadow-[0_1px_3px_rgba(0,0,0,0.05)] p-4">
       <div className="pb-3 mb-3 border-b border-neutral-100">
         <h3 className="text-xs font-semibold uppercase tracking-wider text-neutral-800">Confusion Matrix</h3>
         <p className="text-xs text-neutral-500 mt-0.5">Rows = Actual class · Columns = Predicted class</p>
@@ -239,7 +239,7 @@ export function RocCurveCard({ rocCurve }) {
       .join(" ");
 
   return (
-    <div className="bg-white border border-neutral-200 rounded-[4px] p-4">
+    <div className="bg-white border border-neutral-300 rounded-[4px] shadow-[0_1px_3px_rgba(0,0,0,0.05)] p-4">
       <div className="flex items-center justify-between pb-3 mb-3 border-b border-neutral-100">
         <div>
           <h3 className="text-xs font-semibold uppercase tracking-wider text-neutral-800">ROC Curve</h3>
@@ -330,7 +330,7 @@ export function PcaDecisionBoundaryCard({ boundary }) {
   const toSvgY = (y) => size - ((y - y_min) / (y_max - y_min || 1)) * size;
 
   return (
-    <div className="bg-white border border-neutral-200 rounded-[4px] p-4">
+    <div className="bg-white border border-neutral-300 rounded-[4px] shadow-[0_1px_3px_rgba(0,0,0,0.05)] p-4">
       <div className="pb-3 mb-3 border-b border-neutral-100">
         <h3 className="text-xs font-semibold uppercase tracking-wider text-neutral-800">
           2D PCA Decision Boundary
@@ -419,7 +419,7 @@ export function RegressionScatterCard({ points }) {
   const mapVal = (v) => ((v - bounds.min) / (bounds.max - bounds.min)) * plot;
 
   return (
-    <div className="bg-white border border-neutral-200 rounded-[4px] p-4">
+    <div className="bg-white border border-neutral-300 rounded-[4px] shadow-[0_1px_3px_rgba(0,0,0,0.05)] p-4">
       <div className="pb-3 mb-3 border-b border-neutral-100">
         <h3 className="text-xs font-semibold uppercase tracking-wider text-neutral-800">Actual vs Predicted</h3>
         <p className="text-xs text-neutral-500 mt-0.5">Dashed diagonal shows ideal predictions (y = x)</p>

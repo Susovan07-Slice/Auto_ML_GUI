@@ -26,10 +26,10 @@ import {
 function MetricCard({ label, value, highlight = false }) {
   return (
     <div
-      className={`rounded-[4px] border p-3.5 ${
+      className={`rounded-[4px] border p-3.5 shadow-[0_1px_2px_rgba(0,0,0,0.04)] ${
         highlight
-          ? "bg-sky-50/50 border-sky-300"
-          : "bg-white border-neutral-200"
+          ? "bg-sky-50/70 border-sky-400"
+          : "bg-white border-neutral-300"
       }`}
     >
       <div className="text-[10px] font-semibold uppercase tracking-wider text-neutral-500">{label}</div>
@@ -134,7 +134,7 @@ export default function StepResults({
   return (
     <div className="space-y-5">
       {/* Header Summary Bar */}
-      <div className="bg-white border border-neutral-200 rounded-[4px] p-5">
+      <div className="bg-white border border-neutral-300 rounded-[4px] shadow-[0_1px_3px_rgba(0,0,0,0.05)] p-5">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div className="flex items-start gap-3.5">
             <div
@@ -198,7 +198,7 @@ export default function StepResults({
       {/* AutoML Leaderboard */}
       {isAutoML && (
         <div className="grid grid-cols-1 xl:grid-cols-3 gap-5">
-          <div className="xl:col-span-2 bg-white border border-neutral-200 rounded-[4px] p-5">
+          <div className="xl:col-span-2 bg-white border border-neutral-300 rounded-[4px] shadow-[0_1px_3px_rgba(0,0,0,0.05)] p-5">
             <div className="flex items-center justify-between pb-3 mb-3 border-b border-neutral-100">
               <div>
                 <h3 className="text-xs font-semibold uppercase tracking-wider text-neutral-900">
@@ -319,7 +319,7 @@ export default function StepResults({
 
       {/* Hyperparameters + GridSearch Results */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-        <div className="bg-white border border-neutral-200 rounded-[4px] p-4">
+        <div className="bg-white border border-neutral-300 rounded-[4px] shadow-[0_1px_3px_rgba(0,0,0,0.05)] p-4">
           <h3 className="text-xs font-semibold uppercase tracking-wider text-neutral-800 mb-3">
             Selected / Optimal Hyperparameters
           </h3>
@@ -341,7 +341,7 @@ export default function StepResults({
         </div>
 
         {activeModel.grid_results?.length > 0 && (
-          <div className="bg-white border border-neutral-200 rounded-[4px] p-4">
+          <div className="bg-white border border-neutral-300 rounded-[4px] shadow-[0_1px_3px_rgba(0,0,0,0.05)] p-4">
             <h3 className="text-xs font-semibold uppercase tracking-wider text-neutral-800 mb-3">
               Top GridSearchCV Combinations
             </h3>
@@ -413,7 +413,7 @@ export default function StepResults({
 
       {/* Classification Report */}
       {problemType === "classification" && activeModel.classification_report?.length > 0 && (
-        <div className="bg-white border border-neutral-200 rounded-[4px] p-5">
+        <div className="bg-white border border-neutral-300 rounded-[4px] shadow-[0_1px_3px_rgba(0,0,0,0.05)] p-5">
           <h3 className="text-xs font-semibold uppercase tracking-wider text-neutral-800 mb-3">
             Classification Report
           </h3>
@@ -446,7 +446,7 @@ export default function StepResults({
 
       {/* Single-Row Inference Console */}
       {activeModel.run_id && (
-        <div className="bg-white border border-neutral-200 rounded-[4px] p-5 space-y-4">
+        <div className="bg-white border border-neutral-300 rounded-[4px] shadow-[0_1px_3px_rgba(0,0,0,0.05)] p-5 space-y-4">
           <div className="flex items-center gap-2 pb-2 border-b border-neutral-100">
             <Terminal className="w-4 h-4 text-neutral-700" />
             <div>
@@ -513,7 +513,7 @@ export default function StepResults({
 
       {/* Test Predictions Table */}
       {activeModel.predictions_preview?.length > 0 && (
-        <div className="bg-white border border-neutral-200 rounded-[4px] p-5">
+        <div className="bg-white border border-neutral-300 rounded-[4px] shadow-[0_1px_3px_rgba(0,0,0,0.05)] p-5">
           <h3 className="text-xs font-semibold uppercase tracking-wider text-neutral-800 mb-3">
             Evaluation Predictions Preview (First {activeModel.predictions_preview.length} rows)
           </h3>

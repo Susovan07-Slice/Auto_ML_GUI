@@ -132,7 +132,7 @@ export default function StepConfigure({
   return (
     <div className="space-y-5">
       {/* Output Column(s) Selector */}
-      <div className="bg-white border border-neutral-200 rounded-[4px] p-5">
+      <div className="bg-white border border-neutral-300 rounded-[4px] shadow-[0_1px_3px_rgba(0,0,0,0.05)] p-5">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 mb-3 border-b border-neutral-100">
           <div className="flex items-center gap-2.5">
             <Crosshair className="w-4 h-4 text-neutral-700" />
@@ -201,7 +201,7 @@ export default function StepConfigure({
 
       {/* Feature Selection & Preprocessing */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
-        <div className="lg:col-span-2 bg-white border border-neutral-200 rounded-[4px] p-5">
+        <div className="lg:col-span-2 bg-white border border-neutral-300 rounded-[4px] shadow-[0_1px_3px_rgba(0,0,0,0.05)] p-5">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 mb-3 border-b border-neutral-100">
             <div>
               <h2 className="text-xs font-semibold uppercase tracking-wider text-neutral-900">
@@ -330,7 +330,7 @@ export default function StepConfigure({
         </div>
 
         {/* Preprocessing Configuration */}
-        <div className="bg-white border border-neutral-200 rounded-[4px] p-5 flex flex-col justify-between">
+        <div className="bg-white border border-neutral-300 rounded-[4px] shadow-[0_1px_3px_rgba(0,0,0,0.05)] p-5 flex flex-col justify-between">
           <div className="space-y-4">
             <div className="flex items-center gap-2 pb-3 border-b border-neutral-100">
               <SlidersHorizontal className="w-4 h-4 text-neutral-700" />
@@ -451,7 +451,7 @@ export default function StepConfigure({
       </div>
 
       {/* Exploratory Data Analysis */}
-      <div className="bg-neutral-50 border border-neutral-200 rounded-[4px] p-5 space-y-4">
+      <div className="bg-white border border-neutral-300 rounded-[4px] shadow-[0_1px_3px_rgba(0,0,0,0.05)] p-5 space-y-4">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             <BarChart3 className="w-4 h-4 text-neutral-700" />
