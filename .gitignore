@@ -1,0 +1,21 @@
+# Python virtualenvs & caches
+backend/env/
+venv/
+.venv/
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Node dependencies
+frontend/node_modules/
+
+# Jupyter checkpoints
+.ipynb_checkpoints/
+
+# OS / Editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.log
+

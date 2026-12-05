@@ -1,0 +1,13 @@
+fastapi
+uvicorn
+python-multipart
+openpyxl
+scikit-learn
+pandas
+numpy
+xgboost
+lightgbm
+joblib
+matplotlib
+seaborn
+
