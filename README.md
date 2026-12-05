@@ -41,12 +41,20 @@ From the project root:
 
 Then open `http://127.0.0.1:8000` in your browser.
 
-## Deploying to Hugging Face Spaces (Docker)
+## Free Cloud Deployment (Render — No Credit Card Needed)
 
-1. Create a new Space on Hugging Face (`sdk: docker`).
-2. Add your Space as a git remote and push `main`:
-   ```bash
-   git remote add hf https://huggingface.co/spaces/<YOUR_USERNAME>/<YOUR_SPACE_NAME>
-   git push hf main
-   ```
-   The included `Dockerfile` exposes port `7860` and serves both the FastAPI backend and built React frontend automatically.
+Because Hugging Face Docker/Gradio Spaces now require a paid PRO plan, **Render** is the easiest free option (with `render.yaml` + `Dockerfile` already configured):
+
+1. Go to **https://dashboard.render.com** and sign in with GitHub.
+2. Click **New +** → **Blueprint** (or **Web Service**) → select `Susovan07-Slice/Auto_ML_GUI`.
+3. Render automatically detects `render.yaml` (`plan: free`, `runtime: docker`) — click **Apply / Create Web Service**.
+4. Once built, open your live `https://<service-name>.onrender.com` URL.
+
+> Note: Render Free instances spin down after 15 minutes of inactivity (~30s cold start on first visit) and provide 512 MB RAM, which works smoothly for small-to-medium tabular datasets.
+
+## Deploying with Docker Anywhere
+
+```bash
+docker build -t automl-workbench .
+docker run -p 7860:7860 automl-workbench
+```

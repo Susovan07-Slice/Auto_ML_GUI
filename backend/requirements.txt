@@ -8,6 +8,3 @@ numpy
 xgboost
 lightgbm
 joblib
-matplotlib
-seaborn
-
