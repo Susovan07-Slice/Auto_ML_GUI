@@ -1,6 +1,16 @@
-# AutoML Studio
+---
+title: AutoML Workbench
+emoji: 📊
+colorFrom: yellow
+colorTo: gray
+sdk: docker
+app_port: 7860
+pinned: false
+---
 
-A complete, white-themed visual Machine Learning workbench built with **FastAPI + scikit-learn + XGBoost + LightGBM** and **React + Tailwind CSS**.
+# AutoML Workbench
+
+A complete visual Machine Learning workbench built with **FastAPI + scikit-learn + XGBoost + LightGBM** and **React + Tailwind CSS**.
 
 ## Features
 
@@ -18,10 +28,10 @@ A complete, white-themed visual Machine Learning workbench built with **FastAPI 
 4. **Custom Model & Parameters Studio**
    - Pick any model and tune **your own parameters** using interactive sliders/dropdowns/toggles (**Single Parameter Set**) or run a **Custom GridSearchCV** via form inputs or raw JSON.
 5. **Visualizations, Live Inference & Export**
-   - Confusion Matrix, ROC Curve, Per-Class Classification Report, Feature Importance, 2D PCA Decision Boundary, Regression Actual-vs-Predicted & Residual plots.
+   - Confusion Matrix, ROC Curve, Per-Class Classification Report, Adjusted R² & R² Score, Feature Importance, 2D PCA Decision Boundary, Regression Actual-vs-Predicted & Residual plots.
    - Live single-row prediction playground, downloadable trained pipeline (`.joblib`), and test predictions (`.csv`).
 
-## Running the App
+## Running Locally
 
 From the project root:
 
@@ -31,3 +41,12 @@ From the project root:
 
 Then open `http://127.0.0.1:8000` in your browser.
 
+## Deploying to Hugging Face Spaces (Docker)
+
+1. Create a new Space on Hugging Face (`sdk: docker`).
+2. Add your Space as a git remote and push `main`:
+   ```bash
+   git remote add hf https://huggingface.co/spaces/<YOUR_USERNAME>/<YOUR_SPACE_NAME>
+   git push hf main
+   ```
+   The included `Dockerfile` exposes port `7860` and serves both the FastAPI backend and built React frontend automatically.
