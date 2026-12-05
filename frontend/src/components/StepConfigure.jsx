@@ -132,20 +132,20 @@ export default function StepConfigure({
   return (
     <div className="space-y-5">
       {/* Output Column(s) Selector */}
-      <div className="bg-white border border-neutral-300 rounded-[4px] shadow-[0_1px_3px_rgba(0,0,0,0.05)] p-5">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 mb-3 border-b border-neutral-100">
+      <div className="bg-[#fafbfd] border border-slate-300 rounded-[4px] shadow-[0_1px_3px_rgba(0,0,0,0.05)] p-5">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 mb-3 border-b border-slate-200/80">
           <div className="flex items-center gap-2.5">
-            <Crosshair className="w-4 h-4 text-neutral-700" />
+            <Crosshair className="w-4 h-4 text-slate-700" />
             <div>
-              <h2 className="text-xs font-semibold uppercase tracking-wider text-neutral-900">
+              <h2 className="text-xs font-semibold uppercase tracking-wider text-slate-800">
                 Output (Target) Column(s)
               </h2>
-              <p className="text-xs text-neutral-500 mt-0.5">
+              <p className="text-xs text-slate-500 mt-0.5">
                 Select the target column(s) to predict. Single or multiple output columns are supported.
               </p>
             </div>
           </div>
-          <div className="text-xs font-mono text-neutral-600 bg-neutral-50 border border-neutral-200 px-2.5 py-1 rounded-[3px]">
+          <div className="text-xs font-mono text-slate-600 bg-slate-100 border border-slate-200 px-2.5 py-1 rounded-[3px]">
             output:{" "}
             <span className="font-semibold text-sky-800">
               {config.targetColumns.length ? config.targetColumns.join(", ") : "none"}
@@ -163,14 +163,14 @@ export default function StepConfigure({
                 onClick={() => toggleTarget(col.name)}
                 className={`inline-flex items-center gap-2 px-2.5 py-1 rounded-[3px] text-xs font-medium border transition-colors ${
                   isTarget
-                    ? "bg-neutral-900 text-white border-neutral-900"
-                    : "bg-white text-neutral-700 border-neutral-300 hover:border-neutral-600"
+                    ? "bg-slate-800 text-white border-slate-800"
+                    : "bg-[#fafbfd] text-slate-700 border-slate-300 hover:border-neutral-600"
                 }`}
               >
                 <span>{col.name}</span>
                 <span
                   className={`text-[10px] px-1 rounded-[2px] font-mono ${
-                    isTarget ? "bg-neutral-700 text-neutral-200" : "bg-neutral-100 text-neutral-500"
+                    isTarget ? "bg-neutral-700 text-neutral-200" : "bg-slate-200/70 text-slate-500"
                   }`}
                 >
                   {col.inferred_type === "numerical" ? "num" : "cat"}
@@ -201,13 +201,13 @@ export default function StepConfigure({
 
       {/* Feature Selection & Preprocessing */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
-        <div className="lg:col-span-2 bg-white border border-neutral-300 rounded-[4px] shadow-[0_1px_3px_rgba(0,0,0,0.05)] p-5">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 mb-3 border-b border-neutral-100">
+        <div className="lg:col-span-2 bg-[#fafbfd] border border-slate-300 rounded-[4px] shadow-[0_1px_3px_rgba(0,0,0,0.05)] p-5">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 mb-3 border-b border-slate-200/80">
             <div>
-              <h2 className="text-xs font-semibold uppercase tracking-wider text-neutral-900">
+              <h2 className="text-xs font-semibold uppercase tracking-wider text-slate-800">
                 Feature Columns
               </h2>
-              <p className="text-xs text-neutral-500 mt-0.5">
+              <p className="text-xs text-slate-500 mt-0.5">
                 {config.featureColumns.length} of {Math.max(0, columns.length - config.targetColumns.length)} candidate features active.
               </p>
             </div>
@@ -215,21 +215,21 @@ export default function StepConfigure({
               <button
                 type="button"
                 onClick={selectAllFeatures}
-                className="px-2.5 py-1 rounded-[3px] border border-neutral-300 text-xs font-medium text-neutral-700 hover:bg-neutral-50"
+                className="px-2.5 py-1 rounded-[3px] border border-slate-300 text-xs font-medium text-slate-700 hover:bg-slate-100"
               >
                 Select All
               </button>
               <button
                 type="button"
                 onClick={selectNumericOnly}
-                className="px-2.5 py-1 rounded-[3px] border border-neutral-300 text-xs font-medium text-neutral-700 hover:bg-neutral-50"
+                className="px-2.5 py-1 rounded-[3px] border border-slate-300 text-xs font-medium text-slate-700 hover:bg-slate-100"
               >
                 Numeric Only
               </button>
               <button
                 type="button"
                 onClick={clearFeatures}
-                className="px-2.5 py-1 rounded-[3px] border border-neutral-300 text-xs font-medium text-neutral-600 hover:bg-neutral-50"
+                className="px-2.5 py-1 rounded-[3px] border border-slate-300 text-xs font-medium text-slate-600 hover:bg-slate-100"
               >
                 Clear
               </button>
@@ -237,29 +237,29 @@ export default function StepConfigure({
           </div>
 
           <div className="relative mb-3">
-            <Search className="w-3.5 h-3.5 text-neutral-400 absolute left-3 top-1/2 -translate-y-1/2" />
+            <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Filter columns..."
-              className="w-full pl-8 pr-3 py-1.5 text-xs rounded-[3px] border border-neutral-300 focus:outline-none focus:border-neutral-900"
+              className="w-full pl-8 pr-3 py-1.5 text-xs rounded-[3px] border border-slate-300 focus:outline-none focus:border-slate-800"
             />
           </div>
 
-          <div className="border border-neutral-200 rounded-[3px] overflow-hidden max-h-[360px] overflow-y-auto">
+          <div className="border border-slate-200 rounded-[3px] overflow-hidden max-h-[360px] overflow-y-auto">
             <table className="w-full text-xs text-left border-collapse">
-              <thead className="bg-neutral-50 border-b border-neutral-200 sticky top-0 z-10">
+              <thead className="bg-slate-100 border-b border-slate-200 sticky top-0 z-10">
                 <tr>
-                  <th className="px-3 py-2 font-semibold text-neutral-700 w-10">Use</th>
-                  <th className="px-3 py-2 font-semibold text-neutral-700">Column</th>
-                  <th className="px-3 py-2 font-semibold text-neutral-700">Type</th>
-                  <th className="px-3 py-2 font-semibold text-neutral-700">Missing</th>
-                  <th className="px-3 py-2 font-semibold text-neutral-700">Unique</th>
-                  <th className="px-3 py-2 font-semibold text-neutral-700">Samples</th>
+                  <th className="px-3 py-2 font-semibold text-slate-700 w-10">Use</th>
+                  <th className="px-3 py-2 font-semibold text-slate-700">Column</th>
+                  <th className="px-3 py-2 font-semibold text-slate-700">Type</th>
+                  <th className="px-3 py-2 font-semibold text-slate-700">Missing</th>
+                  <th className="px-3 py-2 font-semibold text-slate-700">Unique</th>
+                  <th className="px-3 py-2 font-semibold text-slate-700">Samples</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-neutral-100">
+              <tbody className="divide-y divide-slate-200/70">
                 {filteredColumns.map((col) => {
                   const isTarget = config.targetColumns.includes(col.name);
                   const isSelected = config.featureColumns.includes(col.name);
@@ -270,15 +270,15 @@ export default function StepConfigure({
                       key={col.name}
                       className={
                         isTarget
-                          ? "bg-neutral-50 text-neutral-400"
+                          ? "bg-slate-100 text-slate-400"
                           : isSelected
-                          ? "bg-white hover:bg-neutral-50"
-                          : "bg-neutral-50/50 text-neutral-400 hover:bg-neutral-50"
+                          ? "bg-[#fafbfd] hover:bg-slate-100"
+                          : "bg-slate-100/50 text-slate-400 hover:bg-slate-100"
                       }
                     >
                       <td className="px-3 py-2">
                         {isTarget ? (
-                          <span className="px-1.5 py-0.5 rounded-[2px] bg-neutral-900 text-white text-[10px] font-mono font-semibold">
+                          <span className="px-1.5 py-0.5 rounded-[2px] bg-slate-800 text-white text-[10px] font-mono font-semibold">
                             OUT
                           </span>
                         ) : (
@@ -290,18 +290,18 @@ export default function StepConfigure({
                             {isSelected ? (
                               <CheckSquare className="w-4 h-4" />
                             ) : (
-                              <Square className="w-4 h-4 text-neutral-300" />
+                              <Square className="w-4 h-4 text-slate-300" />
                             )}
                           </button>
                         )}
                       </td>
-                      <td className="px-3 py-2 font-medium text-neutral-800 font-mono">{col.name}</td>
+                      <td className="px-3 py-2 font-medium text-slate-700 font-mono">{col.name}</td>
                       <td className="px-3 py-2">
                         {!isTarget && (
                           <select
                             value={effectiveType}
                             onChange={(e) => setColumnType(col.name, e.target.value)}
-                            className="px-2 py-0.5 rounded-[2px] border border-neutral-300 bg-white text-[11px] text-neutral-800"
+                            className="px-2 py-0.5 rounded-[2px] border border-slate-300 bg-[#fafbfd] text-[11px] text-slate-700"
                           >
                             <option value="numerical">Numerical</option>
                             <option value="categorical">Categorical</option>
@@ -314,11 +314,11 @@ export default function StepConfigure({
                             {col.missing_count} ({col.missing_pct}%)
                           </span>
                         ) : (
-                          <span className="text-neutral-400">0</span>
+                          <span className="text-slate-400">0</span>
                         )}
                       </td>
-                      <td className="px-3 py-2 font-mono text-neutral-600">{col.unique_count}</td>
-                      <td className="px-3 py-2 text-neutral-500 font-mono max-w-[160px] truncate">
+                      <td className="px-3 py-2 font-mono text-slate-600">{col.unique_count}</td>
+                      <td className="px-3 py-2 text-slate-500 font-mono max-w-[160px] truncate">
                         {col.sample_values.join(", ")}
                       </td>
                     </tr>
@@ -330,17 +330,17 @@ export default function StepConfigure({
         </div>
 
         {/* Preprocessing Configuration */}
-        <div className="bg-white border border-neutral-300 rounded-[4px] shadow-[0_1px_3px_rgba(0,0,0,0.05)] p-5 flex flex-col justify-between">
+        <div className="bg-[#fafbfd] border border-slate-300 rounded-[4px] shadow-[0_1px_3px_rgba(0,0,0,0.05)] p-5 flex flex-col justify-between">
           <div className="space-y-4">
-            <div className="flex items-center gap-2 pb-3 border-b border-neutral-100">
-              <SlidersHorizontal className="w-4 h-4 text-neutral-700" />
-              <h2 className="text-xs font-semibold uppercase tracking-wider text-neutral-900">
+            <div className="flex items-center gap-2 pb-3 border-b border-slate-200/80">
+              <SlidersHorizontal className="w-4 h-4 text-slate-700" />
+              <h2 className="text-xs font-semibold uppercase tracking-wider text-slate-800">
                 Pipeline Settings
               </h2>
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-neutral-700 mb-1.5">
+              <label className="block text-xs font-semibold text-slate-700 mb-1.5">
                 Problem Type{" "}
                 {edaData?.detected_problem_type && (
                   <span className="text-[11px] font-mono font-normal text-sky-700">
@@ -348,7 +348,7 @@ export default function StepConfigure({
                   </span>
                 )}
               </label>
-              <div className="grid grid-cols-2 border border-neutral-300 rounded-[3px] overflow-hidden">
+              <div className="grid grid-cols-2 border border-slate-300 rounded-[3px] overflow-hidden">
                 {["classification", "regression"].map((pt, idx) => (
                   <button
                     key={pt}
@@ -361,11 +361,11 @@ export default function StepConfigure({
                       }))
                     }
                     className={`py-2 px-3 text-xs font-semibold capitalize transition-colors ${
-                      idx === 0 ? "border-r border-neutral-300" : ""
+                      idx === 0 ? "border-r border-slate-300" : ""
                     } ${
                       config.problemType === pt
-                        ? "bg-neutral-900 text-white"
-                        : "bg-white text-neutral-700 hover:bg-neutral-50"
+                        ? "bg-slate-800 text-white"
+                        : "bg-[#fafbfd] text-slate-700 hover:bg-slate-100"
                     }`}
                   >
                     {pt}
@@ -377,7 +377,7 @@ export default function StepConfigure({
             {(datasetSession?.mode === "single" || !dualStatus?.has_targets_in_test) && (
               <div>
                 <div className="flex justify-between text-xs mb-1">
-                  <span className="font-semibold text-neutral-700">Test Split Ratio</span>
+                  <span className="font-semibold text-slate-700">Test Split Ratio</span>
                   <span className="font-mono text-sky-800 font-semibold">
                     {Math.round(config.testSize * 100)}% test / {Math.round((1 - config.testSize) * 100)}% train
                   </span>
@@ -395,13 +395,13 @@ export default function StepConfigure({
             )}
 
             <div>
-              <label className="block text-xs font-semibold text-neutral-700 mb-1">
+              <label className="block text-xs font-semibold text-slate-700 mb-1">
                 Numerical Imputer
               </label>
               <select
                 value={config.numImputer}
                 onChange={(e) => setConfig((prev) => ({ ...prev, numImputer: e.target.value }))}
-                className="w-full px-3 py-2 rounded-[3px] border border-neutral-300 text-xs bg-white text-neutral-800"
+                className="w-full px-3 py-2 rounded-[3px] border border-slate-300 text-xs bg-[#fafbfd] text-slate-700"
               >
                 <option value="median">Median</option>
                 <option value="mean">Mean</option>
@@ -410,13 +410,13 @@ export default function StepConfigure({
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-neutral-700 mb-1">
+              <label className="block text-xs font-semibold text-slate-700 mb-1">
                 Categorical Imputer
               </label>
               <select
                 value={config.catImputer}
                 onChange={(e) => setConfig((prev) => ({ ...prev, catImputer: e.target.value }))}
-                className="w-full px-3 py-2 rounded-[3px] border border-neutral-300 text-xs bg-white text-neutral-800"
+                className="w-full px-3 py-2 rounded-[3px] border border-slate-300 text-xs bg-[#fafbfd] text-slate-700"
               >
                 <option value="most_frequent">Most Frequent</option>
                 <option value="constant">Fill with &quot;missing&quot;</option>
@@ -424,13 +424,13 @@ export default function StepConfigure({
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-neutral-700 mb-1">
+              <label className="block text-xs font-semibold text-slate-700 mb-1">
                 Feature Scaling
               </label>
               <select
                 value={config.scaler}
                 onChange={(e) => setConfig((prev) => ({ ...prev, scaler: e.target.value }))}
-                className="w-full px-3 py-2 rounded-[3px] border border-neutral-300 text-xs bg-white text-neutral-800"
+                className="w-full px-3 py-2 rounded-[3px] border border-slate-300 text-xs bg-[#fafbfd] text-slate-700"
               >
                 <option value="standard">StandardScaler (Z-score)</option>
                 <option value="minmax">MinMaxScaler (0 to 1)</option>
@@ -451,16 +451,16 @@ export default function StepConfigure({
       </div>
 
       {/* Exploratory Data Analysis */}
-      <div className="bg-white border border-neutral-300 rounded-[4px] shadow-[0_1px_3px_rgba(0,0,0,0.05)] p-5 space-y-4">
+      <div className="bg-[#fafbfd] border border-slate-300 rounded-[4px] shadow-[0_1px_3px_rgba(0,0,0,0.05)] p-5 space-y-4">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <BarChart3 className="w-4 h-4 text-neutral-700" />
-            <h3 className="text-xs font-semibold uppercase tracking-wider text-neutral-900">
+            <BarChart3 className="w-4 h-4 text-slate-700" />
+            <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-800">
               Exploratory Data Analysis
             </h3>
           </div>
           {edaLoading && (
-            <span className="inline-flex items-center gap-1.5 text-xs text-neutral-500 font-mono">
+            <span className="inline-flex items-center gap-1.5 text-xs text-slate-500 font-mono">
               <Loader2 className="w-3.5 h-3.5 animate-spin" /> updating...
             </span>
           )}
@@ -488,7 +488,7 @@ export default function StepConfigure({
                   color="#b45309"
                 />
               ) : (
-                <div className="bg-white border border-neutral-200 rounded-[4px] p-5 flex items-center justify-center text-xs text-emerald-800 font-mono">
+                <div className="bg-[#fafbfd] border border-slate-200 rounded-[4px] p-5 flex items-center justify-center text-xs text-emerald-800 font-mono">
                   0 missing values detected across all columns.
                 </div>
               )}
@@ -496,7 +496,7 @@ export default function StepConfigure({
 
             {Object.keys(edaData.eda.histograms || {}).length > 0 && (
               <div>
-                <h4 className="text-[11px] font-semibold text-neutral-600 uppercase tracking-wider mb-2.5">
+                <h4 className="text-[11px] font-semibold text-slate-600 uppercase tracking-wider mb-2.5">
                   Numerical Distributions
                 </h4>
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">

@@ -25,10 +25,10 @@ export function HorizontalBarCard({
   const maxVal = Math.max(...items.map((d) => Number(d[valueKey]) || 0), 1e-9);
 
   return (
-    <div className="bg-white border border-neutral-300 rounded-[4px] shadow-[0_1px_3px_rgba(0,0,0,0.05)] p-4">
-      <div className="pb-3 mb-3 border-b border-neutral-100">
-        <h3 className="text-xs font-semibold uppercase tracking-wider text-neutral-800">{title}</h3>
-        {subtitle && <p className="text-xs text-neutral-500 mt-0.5">{subtitle}</p>}
+    <div className="bg-[#fafbfd] border border-slate-300 rounded-[4px] shadow-[0_1px_3px_rgba(0,0,0,0.05)] p-4">
+      <div className="pb-3 mb-3 border-b border-slate-200/80">
+        <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-700">{title}</h3>
+        {subtitle && <p className="text-xs text-slate-500 mt-0.5">{subtitle}</p>}
       </div>
       <div className="space-y-2.5 max-h-72 overflow-y-auto pr-1">
         {items.map((item, idx) => {
@@ -37,12 +37,12 @@ export function HorizontalBarCard({
           return (
             <div key={`${item[labelKey]}-${idx}`} className="space-y-1">
               <div className="flex items-center justify-between text-xs">
-                <span className="font-medium text-neutral-700 truncate max-w-[68%]" title={String(item[labelKey])}>
+                <span className="font-medium text-slate-700 truncate max-w-[68%]" title={String(item[labelKey])}>
                   {item[labelKey]}
                 </span>
-                <span className="font-mono text-neutral-600 tabular-nums">{valueFormatter(val)}</span>
+                <span className="font-mono text-slate-600 tabular-nums">{valueFormatter(val)}</span>
               </div>
-              <div className="w-full h-1.5 bg-neutral-100 rounded-[2px] overflow-hidden">
+              <div className="w-full h-1.5 bg-slate-200/70 rounded-[2px] overflow-hidden">
                 <div
                   className="h-full transition-all duration-300"
                   style={{ width: `${pct}%`, backgroundColor: color }}
@@ -61,11 +61,11 @@ export function MiniHistogramCard({ title, bins, labelKey = "bin", valueKey = "c
   const maxCount = Math.max(...bins.map((b) => b[valueKey] || 0), 1);
 
   return (
-    <div className="bg-white border border-neutral-300 rounded-[4px] shadow-[0_1px_3px_rgba(0,0,0,0.05)] p-3.5">
-      <div className="text-xs font-semibold text-neutral-800 mb-2 truncate font-mono" title={title}>
+    <div className="bg-[#fafbfd] border border-slate-300 rounded-[4px] shadow-[0_1px_3px_rgba(0,0,0,0.05)] p-3.5">
+      <div className="text-xs font-semibold text-slate-700 mb-2 truncate font-mono" title={title}>
         {title}
       </div>
-      <div className="flex items-end gap-1 h-24 pt-2 border-b border-neutral-200">
+      <div className="flex items-end gap-1 h-24 pt-2 border-b border-slate-200">
         {bins.map((b, i) => {
           const h = Math.max(3, Math.round(((b[valueKey] || 0) / maxCount) * 100));
           return (
@@ -79,7 +79,7 @@ export function MiniHistogramCard({ title, bins, labelKey = "bin", valueKey = "c
           );
         })}
       </div>
-      <div className="flex justify-between text-[10px] text-neutral-500 mt-1.5 font-mono">
+      <div className="flex justify-between text-[10px] text-slate-500 mt-1.5 font-mono">
         <span>{bins[0]?.[labelKey]}</span>
         <span>{bins[bins.length - 1]?.[labelKey]}</span>
       </div>
@@ -108,15 +108,15 @@ export function CorrelationHeatmap({ correlation }) {
   };
 
   return (
-    <div className="bg-white border border-neutral-300 rounded-[4px] shadow-[0_1px_3px_rgba(0,0,0,0.05)] p-4">
-      <div className="flex items-center justify-between pb-3 mb-3 border-b border-neutral-100">
+    <div className="bg-[#fafbfd] border border-slate-300 rounded-[4px] shadow-[0_1px_3px_rgba(0,0,0,0.05)] p-4">
+      <div className="flex items-center justify-between pb-3 mb-3 border-b border-slate-200/80">
         <div>
-          <h3 className="text-xs font-semibold uppercase tracking-wider text-neutral-800">
+          <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-700">
             Feature Correlation Matrix
           </h3>
-          <p className="text-xs text-neutral-500 mt-0.5">Pearson correlation across numerical features (-1 to +1)</p>
+          <p className="text-xs text-slate-500 mt-0.5">Pearson correlation across numerical features (-1 to +1)</p>
         </div>
-        <div className="flex items-center gap-3 text-[11px] text-neutral-600 font-mono">
+        <div className="flex items-center gap-3 text-[11px] text-slate-600 font-mono">
           <span className="inline-flex items-center gap-1.5">
             <span className="w-2.5 h-2.5 bg-rose-700 inline-block" /> Negative
           </span>
@@ -131,7 +131,7 @@ export function CorrelationHeatmap({ correlation }) {
             <tr>
               <th className="p-1.5" />
               {columns.map((c) => (
-                <th key={c} className="p-1.5 font-medium text-neutral-600 max-w-[78px] truncate" title={c}>
+                <th key={c} className="p-1.5 font-medium text-slate-600 max-w-[78px] truncate" title={c}>
                   {c}
                 </th>
               ))}
@@ -140,7 +140,7 @@ export function CorrelationHeatmap({ correlation }) {
           <tbody>
             {columns.map((rowCol, rIdx) => (
               <tr key={rowCol}>
-                <td className="p-1.5 font-medium text-neutral-700 text-right max-w-[110px] truncate" title={rowCol}>
+                <td className="p-1.5 font-medium text-slate-700 text-right max-w-[110px] truncate" title={rowCol}>
                   {rowCol}
                 </td>
                 {matrix[rIdx].map((val, cIdx) => (
@@ -169,18 +169,18 @@ export function ConfusionMatrixCard({ confusionMatrix }) {
   const total = matrix.flat().reduce((a, b) => a + b, 0) || 1;
 
   return (
-    <div className="bg-white border border-neutral-300 rounded-[4px] shadow-[0_1px_3px_rgba(0,0,0,0.05)] p-4">
-      <div className="pb-3 mb-3 border-b border-neutral-100">
-        <h3 className="text-xs font-semibold uppercase tracking-wider text-neutral-800">Confusion Matrix</h3>
-        <p className="text-xs text-neutral-500 mt-0.5">Rows = Actual class · Columns = Predicted class</p>
+    <div className="bg-[#fafbfd] border border-slate-300 rounded-[4px] shadow-[0_1px_3px_rgba(0,0,0,0.05)] p-4">
+      <div className="pb-3 mb-3 border-b border-slate-200/80">
+        <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-700">Confusion Matrix</h3>
+        <p className="text-xs text-slate-500 mt-0.5">Rows = Actual class · Columns = Predicted class</p>
       </div>
       <div className="overflow-x-auto">
         <table className="border-collapse mx-auto text-xs">
           <thead>
             <tr>
-              <th className="p-2 text-[11px] text-neutral-400 font-normal">Actual \ Pred</th>
+              <th className="p-2 text-[11px] text-slate-400 font-normal">Actual \ Pred</th>
               {labels.map((l) => (
-                <th key={l} className="p-2 font-semibold text-neutral-700 max-w-[90px] truncate" title={l}>
+                <th key={l} className="p-2 font-semibold text-slate-700 max-w-[90px] truncate" title={l}>
                   {l}
                 </th>
               ))}
@@ -189,7 +189,7 @@ export function ConfusionMatrixCard({ confusionMatrix }) {
           <tbody>
             {matrix.map((row, rIdx) => (
               <tr key={labels[rIdx]}>
-                <td className="p-2 font-semibold text-neutral-700 text-right max-w-[100px] truncate" title={labels[rIdx]}>
+                <td className="p-2 font-semibold text-slate-700 text-right max-w-[100px] truncate" title={labels[rIdx]}>
                   {labels[rIdx]}
                 </td>
                 {row.map((count, cIdx) => {
@@ -239,11 +239,11 @@ export function RocCurveCard({ rocCurve }) {
       .join(" ");
 
   return (
-    <div className="bg-white border border-neutral-300 rounded-[4px] shadow-[0_1px_3px_rgba(0,0,0,0.05)] p-4">
-      <div className="flex items-center justify-between pb-3 mb-3 border-b border-neutral-100">
+    <div className="bg-[#fafbfd] border border-slate-300 rounded-[4px] shadow-[0_1px_3px_rgba(0,0,0,0.05)] p-4">
+      <div className="flex items-center justify-between pb-3 mb-3 border-b border-slate-200/80">
         <div>
-          <h3 className="text-xs font-semibold uppercase tracking-wider text-neutral-800">ROC Curve</h3>
-          <p className="text-xs text-neutral-500 mt-0.5">True Positive Rate vs False Positive Rate</p>
+          <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-700">ROC Curve</h3>
+          <p className="text-xs text-slate-500 mt-0.5">True Positive Rate vs False Positive Rate</p>
         </div>
         <span className="px-2 py-0.5 rounded-[2px] text-xs font-mono font-semibold bg-sky-50 text-sky-800 border border-sky-200">
           AUC: {rocCurve.auc}
@@ -292,7 +292,7 @@ export function RocCurveCard({ rocCurve }) {
               strokeWidth="2"
             />
           ))}
-        <text x={width / 2} y={height - 6} textAnchor="middle" className="fill-neutral-500 text-[10px]">
+        <text x={width / 2} y={height - 6} textAnchor="middle" className="fill-slate-500 text-[10px]">
           False Positive Rate
         </text>
         <text
@@ -300,7 +300,7 @@ export function RocCurveCard({ rocCurve }) {
           y={height / 2}
           textAnchor="middle"
           transform={`rotate(-90, 11, ${height / 2})`}
-          className="fill-neutral-500 text-[10px]"
+          className="fill-slate-500 text-[10px]"
         >
           True Positive Rate
         </text>
@@ -308,7 +308,7 @@ export function RocCurveCard({ rocCurve }) {
       {rocCurve.type === "multiclass" && rocCurve.curves?.length > 0 && (
         <div className="flex flex-wrap gap-3 mt-1 justify-center">
           {rocCurve.curves.map((c, idx) => (
-            <span key={c.label} className="inline-flex items-center gap-1.5 text-[11px] text-neutral-600 font-mono">
+            <span key={c.label} className="inline-flex items-center gap-1.5 text-[11px] text-slate-600 font-mono">
               <span className="w-2.5 h-2.5" style={{ backgroundColor: PALETTE[idx % PALETTE.length] }} />
               {c.label}
             </span>
@@ -330,12 +330,12 @@ export function PcaDecisionBoundaryCard({ boundary }) {
   const toSvgY = (y) => size - ((y - y_min) / (y_max - y_min || 1)) * size;
 
   return (
-    <div className="bg-white border border-neutral-300 rounded-[4px] shadow-[0_1px_3px_rgba(0,0,0,0.05)] p-4">
-      <div className="pb-3 mb-3 border-b border-neutral-100">
-        <h3 className="text-xs font-semibold uppercase tracking-wider text-neutral-800">
+    <div className="bg-[#fafbfd] border border-slate-300 rounded-[4px] shadow-[0_1px_3px_rgba(0,0,0,0.05)] p-4">
+      <div className="pb-3 mb-3 border-b border-slate-200/80">
+        <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-700">
           2D PCA Decision Boundary
         </h3>
-        <p className="text-xs text-neutral-500 mt-0.5">
+        <p className="text-xs text-slate-500 mt-0.5">
           Projected via PCA (PC1: {explained_variance?.[0]}%, PC2: {explained_variance?.[1]}%)
         </p>
       </div>
@@ -343,7 +343,7 @@ export function PcaDecisionBoundaryCard({ boundary }) {
       <div className="flex flex-col sm:flex-row items-center gap-4">
         <svg
           viewBox={`0 0 ${size} ${size}`}
-          className="w-64 h-64 rounded-[2px] border border-neutral-300 bg-neutral-50 shrink-0"
+          className="w-64 h-64 rounded-[2px] border border-slate-300 bg-slate-100 shrink-0"
         >
           {grid.map((row, rIdx) =>
             row.map((clsIdx, cIdx) => {
@@ -378,16 +378,16 @@ export function PcaDecisionBoundaryCard({ boundary }) {
         </svg>
 
         <div className="space-y-2 text-xs">
-          <div className="font-semibold text-neutral-700 uppercase tracking-wider text-[11px]">Classes</div>
+          <div className="font-semibold text-slate-700 uppercase tracking-wider text-[11px]">Classes</div>
           <div className="space-y-1.5">
             {class_names.map((name, idx) => (
-              <div key={name} className="flex items-center gap-2 text-neutral-700 font-mono text-[11px]">
+              <div key={name} className="flex items-center gap-2 text-slate-700 font-mono text-[11px]">
                 <span className="w-3 h-3 shrink-0" style={{ backgroundColor: PALETTE[idx % PALETTE.length] }} />
                 <span className="truncate max-w-[140px]">{name}</span>
               </div>
             ))}
           </div>
-          <div className="pt-2 border-t border-neutral-200 text-[11px] text-neutral-500 space-y-1">
+          <div className="pt-2 border-t border-slate-200 text-[11px] text-slate-500 space-y-1">
             <div className="flex items-center gap-1.5">
               <span className="w-2.5 h-2.5 rounded-full border border-neutral-400 bg-sky-700 inline-block" />
               White border = Correct
@@ -419,10 +419,10 @@ export function RegressionScatterCard({ points }) {
   const mapVal = (v) => ((v - bounds.min) / (bounds.max - bounds.min)) * plot;
 
   return (
-    <div className="bg-white border border-neutral-300 rounded-[4px] shadow-[0_1px_3px_rgba(0,0,0,0.05)] p-4">
-      <div className="pb-3 mb-3 border-b border-neutral-100">
-        <h3 className="text-xs font-semibold uppercase tracking-wider text-neutral-800">Actual vs Predicted</h3>
-        <p className="text-xs text-neutral-500 mt-0.5">Dashed diagonal shows ideal predictions (y = x)</p>
+    <div className="bg-[#fafbfd] border border-slate-300 rounded-[4px] shadow-[0_1px_3px_rgba(0,0,0,0.05)] p-4">
+      <div className="pb-3 mb-3 border-b border-slate-200/80">
+        <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-700">Actual vs Predicted</h3>
+        <p className="text-xs text-slate-500 mt-0.5">Dashed diagonal shows ideal predictions (y = x)</p>
       </div>
       <svg viewBox={`0 0 ${size} ${size}`} className="w-full max-w-[290px] h-auto mx-auto">
         <rect x={pad} y={pad} width={plot} height={plot} fill="#f9fafb" stroke="#e5e7eb" />
@@ -439,7 +439,7 @@ export function RegressionScatterCard({ points }) {
             <title>{`Actual: ${pt.actual}, Predicted: ${pt.predicted}`}</title>
           </circle>
         ))}
-        <text x={size / 2} y={size - 6} textAnchor="middle" className="fill-neutral-500 text-[10px]">
+        <text x={size / 2} y={size - 6} textAnchor="middle" className="fill-slate-500 text-[10px]">
           Actual Target
         </text>
         <text
@@ -447,7 +447,7 @@ export function RegressionScatterCard({ points }) {
           y={size / 2}
           textAnchor="middle"
           transform={`rotate(-90, 11, ${size / 2})`}
-          className="fill-neutral-500 text-[10px]"
+          className="fill-slate-500 text-[10px]"
         >
           Predicted
         </text>

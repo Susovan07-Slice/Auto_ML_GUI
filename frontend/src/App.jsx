@@ -74,9 +74,9 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen bg-[#f5f6f8] text-neutral-900 flex flex-col">
-      {/* Adaptive Single-Row Navbar with Improved UX */}
-      <header className="sticky top-0 z-30 bg-white border-b border-neutral-300 shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
+    <div className="min-h-screen bg-[#eef2f6] text-slate-800 flex flex-col">
+      {/* Adaptive Single-Row Navbar with Soft Off-White Surface */}
+      <header className="sticky top-0 z-30 bg-[#fafbfd] border-b border-slate-300/90 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
         <div className="w-full max-w-[1680px] mx-auto px-4 sm:px-6 lg:px-8 h-14 flex items-center justify-between gap-4">
           {/* Left: Brand + Inline Navigation */}
           <div className="flex items-center h-full min-w-0">
@@ -94,16 +94,16 @@ export default function App() {
                 aria-hidden="true"
                 className="shrink-0"
               >
-                <rect x="2" y="11" width="3.5" height="7" fill="#111827" />
+                <rect x="2" y="11" width="3.5" height="7" fill="#334155" />
                 <rect x="8.25" y="6" width="3.5" height="12" fill="#0369A1" />
-                <rect x="14.5" y="2" width="3.5" height="16" fill="#111827" />
+                <rect x="14.5" y="2" width="3.5" height="16" fill="#334155" />
               </svg>
-              <span className="text-[15px] font-semibold tracking-tight text-neutral-900 group-hover:text-sky-800 transition-colors">
+              <span className="text-[15px] font-semibold tracking-tight text-slate-800 group-hover:text-sky-800 transition-colors">
                 AutoML
               </span>
             </button>
 
-            <div className="hidden md:block h-5 w-px bg-neutral-300 mx-5 shrink-0" />
+            <div className="hidden md:block h-5 w-px bg-slate-300 mx-5 shrink-0" />
 
             <nav className="hidden md:flex items-center h-full gap-1">
               {NAV_ITEMS.map((item) => {
@@ -119,21 +119,21 @@ export default function App() {
                     title={enabled ? item.label : item.hint}
                     className={`relative h-full inline-flex items-center gap-2 px-3.5 text-[13px] whitespace-nowrap transition-colors ${
                       active
-                        ? "text-neutral-900 font-semibold bg-neutral-50/80"
+                        ? "text-slate-900 font-semibold bg-slate-100/80"
                         : enabled
-                        ? "text-neutral-600 hover:text-neutral-900 hover:bg-neutral-50 font-medium"
-                        : "text-neutral-400 cursor-not-allowed font-medium"
+                        ? "text-slate-600 hover:text-slate-900 hover:bg-slate-100/60 font-medium"
+                        : "text-slate-400 cursor-not-allowed font-medium"
                     }`}
                   >
                     <span
                       className={`w-4 h-4 rounded-[2px] text-[10px] font-mono font-semibold flex items-center justify-center border ${
                         active
-                          ? "bg-neutral-900 text-white border-neutral-900"
+                          ? "bg-slate-800 text-white border-slate-800"
                           : completed
                           ? "bg-emerald-50 text-emerald-700 border-emerald-300"
                           : enabled
-                          ? "bg-white text-neutral-600 border-neutral-300"
-                          : "bg-neutral-100 text-neutral-400 border-neutral-200"
+                          ? "bg-[#fafbfd] text-slate-600 border-slate-300"
+                          : "bg-slate-100 text-slate-400 border-slate-200"
                       }`}
                     >
                       {completed ? <Check className="w-2.5 h-2.5" /> : item.id}
@@ -152,18 +152,18 @@ export default function App() {
           <div className="flex items-center gap-2.5 shrink-0">
             {datasetSession ? (
               <div className="flex items-center gap-2">
-                <div className="hidden sm:flex items-center gap-2 px-2.5 py-1 bg-neutral-50 border border-neutral-300 rounded-[3px] text-xs">
+                <div className="hidden sm:flex items-center gap-2 px-2.5 py-1 bg-slate-100 border border-slate-300 rounded-[3px] text-xs">
                   <span className="w-1.5 h-1.5 rounded-full bg-emerald-600 shrink-0" />
-                  <span className="font-medium text-neutral-900 max-w-[140px] truncate" title={datasetSession.train_filename}>
+                  <span className="font-medium text-slate-800 max-w-[140px] truncate" title={datasetSession.train_filename}>
                     {datasetSession.train_filename}
                   </span>
-                  <span className="hidden lg:inline text-neutral-300">|</span>
-                  <span className="hidden lg:inline font-mono text-neutral-600">
+                  <span className="hidden lg:inline text-slate-300">|</span>
+                  <span className="hidden lg:inline font-mono text-slate-600">
                     {datasetSession.train_info.rows}×{datasetSession.train_info.columns_count}
                   </span>
                   {config.targetColumns.length > 0 && (
                     <>
-                      <span className="hidden xl:inline text-neutral-300">|</span>
+                      <span className="hidden xl:inline text-slate-300">|</span>
                       <span className="hidden xl:inline font-mono text-sky-800 font-medium">
                         {config.targetColumns.join(", ")}
                       </span>
@@ -173,7 +173,7 @@ export default function App() {
                 <button
                   type="button"
                   onClick={() => goToStep(1)}
-                  className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[3px] border border-neutral-300 bg-white text-xs font-medium text-neutral-700 hover:border-neutral-900 hover:text-neutral-900 transition-colors"
+                  className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[3px] border border-slate-300 bg-[#f8fafc] text-xs font-medium text-slate-700 hover:border-slate-700 hover:text-slate-900 transition-colors"
                   title="Switch or upload a new dataset"
                 >
                   <RotateCcw className="w-3 h-3" />
@@ -181,7 +181,7 @@ export default function App() {
                 </button>
               </div>
             ) : (
-              <span className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[3px] bg-neutral-100 border border-neutral-200 text-xs text-neutral-600">
+              <span className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[3px] bg-slate-100 border border-slate-300 text-xs text-slate-600">
                 <span className="w-1.5 h-1.5 rounded-full bg-amber-500" />
                 Step 1: Load Data
               </span>

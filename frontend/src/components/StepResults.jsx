@@ -29,11 +29,11 @@ function MetricCard({ label, value, highlight = false }) {
       className={`rounded-[4px] border p-3.5 shadow-[0_1px_2px_rgba(0,0,0,0.04)] ${
         highlight
           ? "bg-sky-50/70 border-sky-400"
-          : "bg-white border-neutral-300"
+          : "bg-[#fafbfd] border-slate-300"
       }`}
     >
-      <div className="text-[10px] font-semibold uppercase tracking-wider text-neutral-500">{label}</div>
-      <div className={`text-lg font-bold font-mono mt-1 ${highlight ? "text-sky-800" : "text-neutral-900"}`}>
+      <div className="text-[10px] font-semibold uppercase tracking-wider text-slate-500">{label}</div>
+      <div className={`text-lg font-bold font-mono mt-1 ${highlight ? "text-sky-800" : "text-slate-800"}`}>
         {value === null || value === undefined ? "—" : value}
       </div>
     </div>
@@ -86,7 +86,7 @@ export default function StepResults({
 
   if (!activeModel) {
     return (
-      <div className="bg-white border border-neutral-200 rounded-[4px] p-10 text-center text-xs text-neutral-500">
+      <div className="bg-[#fafbfd] border border-slate-200 rounded-[4px] p-10 text-center text-xs text-slate-500">
         No training results yet. Run AutoML or Custom Training first.
       </div>
     );
@@ -134,14 +134,14 @@ export default function StepResults({
   return (
     <div className="space-y-5">
       {/* Header Summary Bar */}
-      <div className="bg-white border border-neutral-300 rounded-[4px] shadow-[0_1px_3px_rgba(0,0,0,0.05)] p-5">
+      <div className="bg-[#fafbfd] border border-slate-300 rounded-[4px] shadow-[0_1px_3px_rgba(0,0,0,0.05)] p-5">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div className="flex items-start gap-3.5">
             <div
               className={`w-10 h-10 rounded-[3px] flex items-center justify-center shrink-0 border ${
                 isAutoML
                   ? "bg-emerald-50 text-emerald-700 border-emerald-200"
-                  : "bg-neutral-100 text-neutral-800 border-neutral-200"
+                  : "bg-slate-200/70 text-slate-700 border-slate-200"
               }`}
             >
               {isAutoML ? <Trophy className="w-5 h-5" /> : <Award className="w-5 h-5" />}
@@ -155,11 +155,11 @@ export default function StepResults({
                       : `Rank #${activeModel.rank}`
                     : "Custom Run"}
                 </span>
-                <span className="text-xs text-neutral-500">{evalSourceLabel}</span>
+                <span className="text-xs text-slate-500">{evalSourceLabel}</span>
               </div>
-              <h2 className="text-lg font-bold text-neutral-900 mt-1">{activeModel.model_name}</h2>
-              <p className="text-xs text-neutral-500 mt-0.5 font-mono">
-                target: <strong className="text-neutral-800">{config.targetColumns.join(", ")}</strong> ·{" "}
+              <h2 className="text-lg font-bold text-slate-800 mt-1">{activeModel.model_name}</h2>
+              <p className="text-xs text-slate-500 mt-0.5 font-mono">
+                target: <strong className="text-slate-700">{config.targetColumns.join(", ")}</strong> ·{" "}
                 {config.featureColumns.length} features · {activeModel.train_time_sec}s
               </p>
             </div>
@@ -170,14 +170,14 @@ export default function StepResults({
               <>
                 <a
                   href={getDownloadModelUrl(activeModel.run_id)}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-[3px] bg-neutral-900 text-white text-xs font-semibold hover:bg-neutral-800 transition-colors"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-[3px] bg-slate-800 text-white text-xs font-semibold hover:bg-slate-900 transition-colors"
                 >
                   <Download className="w-3.5 h-3.5" />
                   Export Model (.joblib)
                 </a>
                 <a
                   href={getDownloadPredictionsUrl(activeModel.run_id)}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-[3px] bg-white border border-neutral-300 text-neutral-800 text-xs font-semibold hover:bg-neutral-50 transition-colors"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-[3px] bg-[#fafbfd] border border-slate-300 text-slate-700 text-xs font-semibold hover:bg-slate-100 transition-colors"
                 >
                   <FileSpreadsheet className="w-3.5 h-3.5" />
                   Predictions (.csv)
@@ -187,7 +187,7 @@ export default function StepResults({
             <button
               type="button"
               onClick={onBackToTrain}
-              className="px-3.5 py-2 rounded-[3px] bg-neutral-100 border border-neutral-200 text-neutral-700 text-xs font-semibold hover:bg-neutral-200 transition-colors"
+              className="px-3.5 py-2 rounded-[3px] bg-slate-200/70 border border-slate-200 text-slate-700 text-xs font-semibold hover:bg-neutral-200 transition-colors"
             >
               ← Back to Training
             </button>
@@ -198,44 +198,44 @@ export default function StepResults({
       {/* AutoML Leaderboard */}
       {isAutoML && (
         <div className="grid grid-cols-1 xl:grid-cols-3 gap-5">
-          <div className="xl:col-span-2 bg-white border border-neutral-300 rounded-[4px] shadow-[0_1px_3px_rgba(0,0,0,0.05)] p-5">
-            <div className="flex items-center justify-between pb-3 mb-3 border-b border-neutral-100">
+          <div className="xl:col-span-2 bg-[#fafbfd] border border-slate-300 rounded-[4px] shadow-[0_1px_3px_rgba(0,0,0,0.05)] p-5">
+            <div className="flex items-center justify-between pb-3 mb-3 border-b border-slate-200/80">
               <div>
-                <h3 className="text-xs font-semibold uppercase tracking-wider text-neutral-900">
+                <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-800">
                   Benchmark Leaderboard
                 </h3>
-                <p className="text-xs text-neutral-500 mt-0.5">Select any row to inspect detailed metrics and plots</p>
+                <p className="text-xs text-slate-500 mt-0.5">Select any row to inspect detailed metrics and plots</p>
               </div>
-              <span className="text-xs font-mono text-neutral-500">
+              <span className="text-xs font-mono text-slate-500">
                 {automlResult.leaderboard.length} models
               </span>
             </div>
 
-            <div className="overflow-x-auto border border-neutral-200 rounded-[3px]">
+            <div className="overflow-x-auto border border-slate-200 rounded-[3px]">
               <table className="w-full text-xs text-left border-collapse">
-                <thead className="bg-neutral-50 border-b border-neutral-200">
+                <thead className="bg-slate-100 border-b border-slate-200">
                   <tr>
-                    <th className="px-3 py-2 font-semibold text-neutral-700">Rank</th>
-                    <th className="px-3 py-2 font-semibold text-neutral-700">Model</th>
+                    <th className="px-3 py-2 font-semibold text-slate-700">Rank</th>
+                    <th className="px-3 py-2 font-semibold text-slate-700">Model</th>
                     {problemType === "classification" ? (
                       <>
-                        <th className="px-3 py-2 font-semibold text-neutral-700">Accuracy</th>
-                        <th className="px-3 py-2 font-semibold text-neutral-700">F1 (W)</th>
-                        <th className="px-3 py-2 font-semibold text-neutral-700">ROC-AUC</th>
+                        <th className="px-3 py-2 font-semibold text-slate-700">Accuracy</th>
+                        <th className="px-3 py-2 font-semibold text-slate-700">F1 (W)</th>
+                        <th className="px-3 py-2 font-semibold text-slate-700">ROC-AUC</th>
                       </>
                     ) : (
                       <>
-                        <th className="px-3 py-2 font-semibold text-neutral-700">R²</th>
-                        <th className="px-3 py-2 font-semibold text-neutral-700">Adj. R²</th>
-                        <th className="px-3 py-2 font-semibold text-neutral-700">RMSE</th>
-                        <th className="px-3 py-2 font-semibold text-neutral-700">MAE</th>
+                        <th className="px-3 py-2 font-semibold text-slate-700">R²</th>
+                        <th className="px-3 py-2 font-semibold text-slate-700">Adj. R²</th>
+                        <th className="px-3 py-2 font-semibold text-slate-700">RMSE</th>
+                        <th className="px-3 py-2 font-semibold text-slate-700">MAE</th>
                       </>
                     )}
-                    <th className="px-3 py-2 font-semibold text-neutral-700">CV Score</th>
-                    <th className="px-3 py-2 font-semibold text-neutral-700">Time</th>
+                    <th className="px-3 py-2 font-semibold text-slate-700">CV Score</th>
+                    <th className="px-3 py-2 font-semibold text-slate-700">Time</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-neutral-100">
+                <tbody className="divide-y divide-slate-200/70">
                   {automlResult.leaderboard.map((row) => {
                     const isSelected = row.model_id === activeModel.model_id;
                     const isBest = row.rank === 1;
@@ -244,7 +244,7 @@ export default function StepResults({
                         key={row.model_id}
                         onClick={() => setSelectedModelId(row.model_id)}
                         className={`cursor-pointer transition-colors ${
-                          isSelected ? "bg-sky-50/70" : "hover:bg-neutral-50"
+                          isSelected ? "bg-sky-50/70" : "hover:bg-slate-100"
                         }`}
                       >
                         <td className="px-3 py-2 font-mono font-semibold">
@@ -256,23 +256,23 @@ export default function StepResults({
                             `#${row.rank}`
                           )}
                         </td>
-                        <td className="px-3 py-2 font-semibold text-neutral-900">{row.model_name}</td>
+                        <td className="px-3 py-2 font-semibold text-slate-800">{row.model_name}</td>
                         {problemType === "classification" ? (
                           <>
                             <td className="px-3 py-2 font-mono font-semibold text-sky-800">{row.metrics.accuracy}</td>
-                            <td className="px-3 py-2 font-mono text-neutral-700">{row.metrics.f1_weighted}</td>
-                            <td className="px-3 py-2 font-mono text-neutral-700">{row.metrics.roc_auc ?? "—"}</td>
+                            <td className="px-3 py-2 font-mono text-slate-700">{row.metrics.f1_weighted}</td>
+                            <td className="px-3 py-2 font-mono text-slate-700">{row.metrics.roc_auc ?? "—"}</td>
                           </>
                         ) : (
                           <>
                             <td className="px-3 py-2 font-mono font-semibold text-sky-800">{row.metrics.r2}</td>
-                            <td className="px-3 py-2 font-mono text-neutral-700">{row.metrics.adjusted_r2 ?? "—"}</td>
-                            <td className="px-3 py-2 font-mono text-neutral-700">{row.metrics.rmse}</td>
-                            <td className="px-3 py-2 font-mono text-neutral-700">{row.metrics.mae}</td>
+                            <td className="px-3 py-2 font-mono text-slate-700">{row.metrics.adjusted_r2 ?? "—"}</td>
+                            <td className="px-3 py-2 font-mono text-slate-700">{row.metrics.rmse}</td>
+                            <td className="px-3 py-2 font-mono text-slate-700">{row.metrics.mae}</td>
                           </>
                         )}
-                        <td className="px-3 py-2 font-mono text-neutral-600">{row.metrics.cv_score ?? "—"}</td>
-                        <td className="px-3 py-2 font-mono text-neutral-500">{row.train_time_sec}s</td>
+                        <td className="px-3 py-2 font-mono text-slate-600">{row.metrics.cv_score ?? "—"}</td>
+                        <td className="px-3 py-2 font-mono text-slate-500">{row.train_time_sec}s</td>
                       </tr>
                     );
                   })}
@@ -319,8 +319,8 @@ export default function StepResults({
 
       {/* Hyperparameters + GridSearch Results */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-        <div className="bg-white border border-neutral-300 rounded-[4px] shadow-[0_1px_3px_rgba(0,0,0,0.05)] p-4">
-          <h3 className="text-xs font-semibold uppercase tracking-wider text-neutral-800 mb-3">
+        <div className="bg-[#fafbfd] border border-slate-300 rounded-[4px] shadow-[0_1px_3px_rgba(0,0,0,0.05)] p-4">
+          <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-700 mb-3">
             Selected / Optimal Hyperparameters
           </h3>
           {Object.keys(activeModel.best_params || {}).length > 0 ? (
@@ -328,38 +328,38 @@ export default function StepResults({
               {Object.entries(activeModel.best_params).map(([k, v]) => (
                 <div
                   key={k}
-                  className="px-2.5 py-1 rounded-[2px] bg-neutral-50 border border-neutral-200 text-xs font-mono"
+                  className="px-2.5 py-1 rounded-[2px] bg-slate-100 border border-slate-200 text-xs font-mono"
                 >
-                  <span className="text-neutral-500">{k}:</span>{" "}
+                  <span className="text-slate-500">{k}:</span>{" "}
                   <span className="font-semibold text-sky-800">{String(v)}</span>
                 </div>
               ))}
             </div>
           ) : (
-            <p className="text-xs text-neutral-500">Default estimator hyperparameters used.</p>
+            <p className="text-xs text-slate-500">Default estimator hyperparameters used.</p>
           )}
         </div>
 
         {activeModel.grid_results?.length > 0 && (
-          <div className="bg-white border border-neutral-300 rounded-[4px] shadow-[0_1px_3px_rgba(0,0,0,0.05)] p-4">
-            <h3 className="text-xs font-semibold uppercase tracking-wider text-neutral-800 mb-3">
+          <div className="bg-[#fafbfd] border border-slate-300 rounded-[4px] shadow-[0_1px_3px_rgba(0,0,0,0.05)] p-4">
+            <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-700 mb-3">
               Top GridSearchCV Combinations
             </h3>
-            <div className="max-h-44 overflow-y-auto border border-neutral-200 rounded-[3px]">
+            <div className="max-h-44 overflow-y-auto border border-slate-200 rounded-[3px]">
               <table className="w-full text-xs text-left border-collapse">
-                <thead className="bg-neutral-50 border-b border-neutral-200">
+                <thead className="bg-slate-100 border-b border-slate-200">
                   <tr>
-                    <th className="px-3 py-1.5 font-semibold text-neutral-600">Mean CV</th>
-                    <th className="px-3 py-1.5 font-semibold text-neutral-600">Std</th>
-                    <th className="px-3 py-1.5 font-semibold text-neutral-600">Parameters</th>
+                    <th className="px-3 py-1.5 font-semibold text-slate-600">Mean CV</th>
+                    <th className="px-3 py-1.5 font-semibold text-slate-600">Std</th>
+                    <th className="px-3 py-1.5 font-semibold text-slate-600">Parameters</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-neutral-100">
+                <tbody className="divide-y divide-slate-200/70">
                   {activeModel.grid_results.map((g, idx) => (
                     <tr key={idx}>
                       <td className="px-3 py-1.5 font-mono font-semibold text-sky-800">{g.mean_score}</td>
-                      <td className="px-3 py-1.5 font-mono text-neutral-500">±{g.std_score}</td>
-                      <td className="px-3 py-1.5 font-mono text-[11px] text-neutral-600">
+                      <td className="px-3 py-1.5 font-mono text-slate-500">±{g.std_score}</td>
+                      <td className="px-3 py-1.5 font-mono text-[11px] text-slate-600">
                         {Object.entries(g.params)
                           .map(([k, v]) => `${k}=${v}`)
                           .join(", ")}
@@ -413,29 +413,29 @@ export default function StepResults({
 
       {/* Classification Report */}
       {problemType === "classification" && activeModel.classification_report?.length > 0 && (
-        <div className="bg-white border border-neutral-300 rounded-[4px] shadow-[0_1px_3px_rgba(0,0,0,0.05)] p-5">
-          <h3 className="text-xs font-semibold uppercase tracking-wider text-neutral-800 mb-3">
+        <div className="bg-[#fafbfd] border border-slate-300 rounded-[4px] shadow-[0_1px_3px_rgba(0,0,0,0.05)] p-5">
+          <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-700 mb-3">
             Classification Report
           </h3>
-          <div className="overflow-x-auto border border-neutral-200 rounded-[3px]">
+          <div className="overflow-x-auto border border-slate-200 rounded-[3px]">
             <table className="w-full text-xs text-left border-collapse">
-              <thead className="bg-neutral-50 border-b border-neutral-200">
+              <thead className="bg-slate-100 border-b border-slate-200">
                 <tr>
-                  <th className="px-3 py-2 font-semibold text-neutral-700">Class / Average</th>
-                  <th className="px-3 py-2 font-semibold text-neutral-700">Precision</th>
-                  <th className="px-3 py-2 font-semibold text-neutral-700">Recall</th>
-                  <th className="px-3 py-2 font-semibold text-neutral-700">F1 Score</th>
-                  <th className="px-3 py-2 font-semibold text-neutral-700">Support</th>
+                  <th className="px-3 py-2 font-semibold text-slate-700">Class / Average</th>
+                  <th className="px-3 py-2 font-semibold text-slate-700">Precision</th>
+                  <th className="px-3 py-2 font-semibold text-slate-700">Recall</th>
+                  <th className="px-3 py-2 font-semibold text-slate-700">F1 Score</th>
+                  <th className="px-3 py-2 font-semibold text-slate-700">Support</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-neutral-100">
+              <tbody className="divide-y divide-slate-200/70">
                 {activeModel.classification_report.map((r) => (
-                  <tr key={r.label} className="hover:bg-neutral-50">
-                    <td className="px-3 py-2 font-semibold text-neutral-800">{r.label}</td>
-                    <td className="px-3 py-2 font-mono text-neutral-700">{r.precision}</td>
-                    <td className="px-3 py-2 font-mono text-neutral-700">{r.recall}</td>
+                  <tr key={r.label} className="hover:bg-slate-100">
+                    <td className="px-3 py-2 font-semibold text-slate-700">{r.label}</td>
+                    <td className="px-3 py-2 font-mono text-slate-700">{r.precision}</td>
+                    <td className="px-3 py-2 font-mono text-slate-700">{r.recall}</td>
                     <td className="px-3 py-2 font-mono text-sky-800 font-semibold">{r.f1_score}</td>
-                    <td className="px-3 py-2 font-mono text-neutral-500">{r.support}</td>
+                    <td className="px-3 py-2 font-mono text-slate-500">{r.support}</td>
                   </tr>
                 ))}
               </tbody>
@@ -446,14 +446,14 @@ export default function StepResults({
 
       {/* Single-Row Inference Console */}
       {activeModel.run_id && (
-        <div className="bg-white border border-neutral-300 rounded-[4px] shadow-[0_1px_3px_rgba(0,0,0,0.05)] p-5 space-y-4">
-          <div className="flex items-center gap-2 pb-2 border-b border-neutral-100">
-            <Terminal className="w-4 h-4 text-neutral-700" />
+        <div className="bg-[#fafbfd] border border-slate-300 rounded-[4px] shadow-[0_1px_3px_rgba(0,0,0,0.05)] p-5 space-y-4">
+          <div className="flex items-center gap-2 pb-2 border-b border-slate-200/80">
+            <Terminal className="w-4 h-4 text-slate-700" />
             <div>
-              <h3 className="text-xs font-semibold uppercase tracking-wider text-neutral-900">
+              <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-800">
                 Live Inference Console
               </h3>
-              <p className="text-xs text-neutral-500">
+              <p className="text-xs text-slate-500">
                 Run single-row prediction using {activeModel.model_name}.
               </p>
             </div>
@@ -463,14 +463,14 @@ export default function StepResults({
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
               {config.featureColumns.map((col) => (
                 <div key={col}>
-                  <label className="block text-[11px] font-semibold font-mono text-neutral-700 mb-1 truncate" title={col}>
+                  <label className="block text-[11px] font-semibold font-mono text-slate-700 mb-1 truncate" title={col}>
                     {col}
                   </label>
                   <input
                     type="text"
                     value={predInputs[col] ?? ""}
                     onChange={(e) => setPredInputs((prev) => ({ ...prev, [col]: e.target.value }))}
-                    className="w-full px-2.5 py-1.5 rounded-[3px] border border-neutral-300 text-xs font-mono focus:outline-none focus:border-neutral-900"
+                    className="w-full px-2.5 py-1.5 rounded-[3px] border border-slate-300 text-xs font-mono focus:outline-none focus:border-slate-800"
                   />
                 </div>
               ))}
@@ -480,7 +480,7 @@ export default function StepResults({
               <button
                 type="submit"
                 disabled={predLoading}
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-[3px] bg-neutral-900 text-white text-xs font-semibold hover:bg-neutral-800 transition-colors"
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-[3px] bg-slate-800 text-white text-xs font-semibold hover:bg-slate-900 transition-colors"
               >
                 {predLoading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Play className="w-3.5 h-3.5" />}
                 Run Prediction
@@ -513,24 +513,24 @@ export default function StepResults({
 
       {/* Test Predictions Table */}
       {activeModel.predictions_preview?.length > 0 && (
-        <div className="bg-white border border-neutral-300 rounded-[4px] shadow-[0_1px_3px_rgba(0,0,0,0.05)] p-5">
-          <h3 className="text-xs font-semibold uppercase tracking-wider text-neutral-800 mb-3">
+        <div className="bg-[#fafbfd] border border-slate-300 rounded-[4px] shadow-[0_1px_3px_rgba(0,0,0,0.05)] p-5">
+          <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-700 mb-3">
             Evaluation Predictions Preview (First {activeModel.predictions_preview.length} rows)
           </h3>
-          <div className="overflow-x-auto border border-neutral-200 rounded-[3px] max-h-80">
+          <div className="overflow-x-auto border border-slate-200 rounded-[3px] max-h-80">
             <table className="w-full text-xs text-left border-collapse">
-              <thead className="bg-neutral-50 border-b border-neutral-200 sticky top-0">
+              <thead className="bg-slate-100 border-b border-slate-200 sticky top-0">
                 <tr>
                   {Object.keys(activeModel.predictions_preview[0]).map((k) => (
-                    <th key={k} className="px-3 py-2 font-semibold text-neutral-700 whitespace-nowrap">
+                    <th key={k} className="px-3 py-2 font-semibold text-slate-700 whitespace-nowrap">
                       {k}
                     </th>
                   ))}
                 </tr>
               </thead>
-              <tbody className="divide-y divide-neutral-100">
+              <tbody className="divide-y divide-slate-200/70">
                 {activeModel.predictions_preview.map((row, i) => (
-                  <tr key={i} className="hover:bg-neutral-50">
+                  <tr key={i} className="hover:bg-slate-100">
                     {Object.entries(row).map(([k, v]) => (
                       <td
                         key={k}
@@ -538,8 +538,8 @@ export default function StepResults({
                           k === "predicted"
                             ? "font-semibold text-sky-800"
                             : k === "actual"
-                            ? "font-semibold text-neutral-900"
-                            : "text-neutral-600"
+                            ? "font-semibold text-slate-800"
+                            : "text-slate-600"
                         }`}
                       >
                         {v === null || v === undefined ? "—" : String(v)}
